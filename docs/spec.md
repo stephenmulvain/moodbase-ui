@@ -160,10 +160,12 @@ Each feature links to its Figma section. Acceptance criteria use Given / When / 
 
 Figma: "Onboarding" https://www.figma.com/design/Y5J1p3wSjqvR9lxQrrZAdq/Moodbase?node-id=44-7911
 
-Screens: Welcome → Meet the faces → Check in, in seconds → Find your happy recipe → Create your account → Make it yours.
+Screens: Welcome → Meet the faces → Check in, in seconds → Find your happy recipe → Make it yours.
+
+**Decided (Q1):** the MVP is device-only, so the "Create your account" screen and the "I already have an account" button on Welcome are left out. Data stays on the phone; backup is by export (6.8). Accounts and sync can come later.
 
 - **Given** first launch, **when** the app opens, **then** Welcome shows with the three promises: Encrypted, No ads ever, Only you can read it.
-- **Given** screens 2–4, **when** the user taps Skip, **then** they jump to screen 5.
+- **Given** screens 2–4, **when** the user taps Skip, **then** they jump to "Make it yours".
 - **Given** "Make it yours", **when** the user leaves every field blank and taps "Start my first check-in", **then** defaults are saved (no name, no reminders, Sleep + Meds tracked) and the check-in flow opens.
 - **Given** reminders are chosen, **when** the user continues, **then** the OS notification permission is requested once, with the reason in plain words.
 - **Given** Weather is not tracked by default, **when** the user turns it on, **then** location permission is requested, and the app still works if it's denied.
@@ -263,7 +265,7 @@ Six steps: Warning signs · Things that help me cope · People and places that d
 
 - **Accessibility:** WCAG 2.2 AA equivalent. Dynamic Type up to the largest size without clipping, 44×44pt touch targets, VoiceOver labels on every control, contrast ≥ 4.5:1 for text and ≥ 3:1 for UI.
 - **Performance:** cold start to Home < 2s on an iPhone 12; check-in saves in < 100ms.
-- **Privacy:** no analytics SDKs, no ads, no network calls except weather (only if enabled) and the optional account sync (see Q1).
+- **Privacy:** no analytics SDKs, no ads, no network calls except weather (only if enabled). No accounts or servers in the MVP.
 - **Offline:** everything except weather works without a connection.
 - **Testing:** unit tests for the insight rules and date grouping; component tests with React Native Testing Library; one end-to-end happy path (onboarding → check-in → Diary) with Maestro.
 
@@ -290,10 +292,10 @@ The safety plan comes before Breathe and Insights on purpose: the Result screen 
 
 ## 9. Open questions
 
-| #   | Question                                                                                                                                            | Why it matters                                                                                                                    |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| Q1  | Accounts: Figma has "Create your account" (Apple / Google / email). Does the MVP need sync, or can it be device-only with an export?                | Accounts mean a backend and end-to-end encryption to keep the "only you can read it" promise. Device-only is much faster to ship. |
-| Q2  | Missing frames: Diary empty state, Diary entry detail, Insights "not enough data yet", Monthly/Yearly Insights, Settings                            | Needed before slices 5, 9 and 10                                                                                                  |
-| Q3  | Feelings list: where do the feeling words (Peace, Gratitude…) get picked? The Result screen shows them, but the check-in frames don't show a picker | Data model and check-in step 2                                                                                                    |
-| Q4  | Fonts: names and licences for the display and body faces                                                                                            | Licensing for app distribution                                                                                                    |
-| Q5  | Should "Suggested for you" in Breathe use time of day too, or only the last mood?                                                                   | Rule for the suggestion                                                                                                           |
+| #   | Question                                                                                                                                            | Why it matters                   |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| Q1  | ~~Accounts~~ **Decided 7 Dec 2026: device-only for the MVP.** No account screen; backup by export.                                                  | Revisit when sync is needed.     |
+| Q2  | Missing frames: Diary empty state, Diary entry detail, Insights "not enough data yet", Monthly/Yearly Insights, Settings                            | Needed before slices 5, 9 and 10 |
+| Q3  | Feelings list: where do the feeling words (Peace, Gratitude…) get picked? The Result screen shows them, but the check-in frames don't show a picker | Data model and check-in step 2   |
+| Q4  | Fonts: names and licences for the display and body faces                                                                                            | Licensing for app distribution   |
+| Q5  | Should "Suggested for you" in Breathe use time of day too, or only the last mood?                                                                   | Rule for the suggestion          |
