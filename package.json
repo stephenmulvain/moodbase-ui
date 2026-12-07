@@ -31,7 +31,7 @@
   },
   "scripts": {
     "tokens": "node scripts/build-tokens.ts",
-    "tokens:check": "node scripts/build-tokens.ts --check",
+    "tokens:check": "node scripts/build-tokens.ts --check && node scripts/build-native-tokens.ts --check",
     "build": "npm run tokens && tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0 && prettier . --check",
@@ -39,7 +39,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build"
+    "build-storybook": "storybook build",
+    "tokens:native": "node scripts/build-native-tokens.ts"
   },
   "peerDependencies": {
     "react": "^19.0.0",

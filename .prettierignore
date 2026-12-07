@@ -3,3 +3,5 @@ storybook-static
 coverage
 package-lock.json
 src/styles/tokens.css
+apps/mobile/src/theme/tokens.ts
+apps/mobile/.expo
