@@ -30,6 +30,7 @@ export const tokens = {
       "placeholder": "#737373"
     },
     "border": {
+      "subtle": "#D4D4D4",
       "strong": "#171717",
       "control": "#8F8F8F"
     },

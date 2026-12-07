@@ -1,0 +1,184 @@
+import { router } from 'expo-router';
+import { ChevronLeft } from 'lucide-react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { areas } from '../../areas';
+import { Button } from '../../components/Button';
+import { Chip } from '../../components/Chip';
+import { IconButton } from '../../components/IconButton';
+import { MoodFace } from '../../components/MoodFace';
+import { PillButton } from '../../components/PillButton';
+import { Text } from '../../components/Text';
+import { moods } from '../../mood';
+import { useCheckInDraft } from '../../state/checkInDraft';
+import { useCheckIns } from '../../state/checkIns';
+import { tint } from '../../theme/color';
+import { hardShadow } from '../../theme/shadow';
+import { tokens } from '../../theme/tokens';
+
+const good = tokens.color.mood.happy;
+const tough = tokens.color.mood.struggling;
+
+/** Check-in step 2, "How did today go?" (Figma: Check-in – Your day). */
+export default function HowDidTodayGo() {
+  const { draft, rate, toggleTag } = useCheckInDraft();
+  const { save, update } = useCheckIns();
+  const insets = useSafeAreaInsets();
+  const mood = moods[draft.mood];
+
+  const onSave = () => {
+    const entry = { mood: draft.mood, areas: Object.values(draft.areas) };
+    let id = draft.editingId;
+    if (id) update(id, entry);
+    else id = save(entry).id;
+    router.replace({ pathname: '/check-in/saved', params: { id } });
+  };
+
+  return (
+    <View style={[styles.page, { paddingTop: insets.top + tokens.space[2] }]}>
+      <ScrollView contentContainerStyle={styles.content}>
+        <IconButton icon={ChevronLeft} accessibilityLabel="Back" onPress={() => router.back()} />
+
+        <View
+          style={[styles.chosen, hardShadow('m', 1.5), { backgroundColor: tint(mood.color, 0.3) }]}
+        >
+          <View style={[styles.chosenTile, { backgroundColor: mood.color }]}>
+            <MoodFace mood={draft.mood} size={44} accessible={false} />
+          </View>
+          <View style={{ flex: 1 }} accessible accessibilityLabel={`You're feeling ${mood.label}`}>
+            <Text variant="labelS" tone="secondary">
+              You’re feeling
+            </Text>
+            <Text variant="headingL">{mood.label}</Text>
+          </View>
+          <PillButton
+            label="Change"
+            accessibilityHint="Pick a different mood"
+            onPress={() => router.back()}
+          />
+        </View>
+
+        <View style={styles.title}>
+          <Text variant="displayL" accessibilityRole="header">
+            How did today go?
+          </Text>
+          <Text variant="bodyM" tone="secondary">
+            Tap Good or Tough for anything that mattered. Leave the rest.
+          </Text>
+        </View>
+
+        {areas.map((area) => {
+          const rating = draft.areas[area.key];
+          const isTough = rating?.rating === 'tough';
+          const Icon = area.icon;
+          return (
+            <View
+              key={area.key}
+              style={[
+                styles.area,
+                isTough ? [hardShadow('m', 1), styles.areaOpen] : styles.areaClosed,
+              ]}
+            >
+              <View style={styles.areaRow}>
+                <View style={styles.areaLabel} accessible accessibilityRole="header">
+                  <Icon size={22} color={tokens.color.icon.default} strokeWidth={2} />
+                  <Text variant="labelM">{area.label}</Text>
+                </View>
+                <View style={styles.choices}>
+                  <PillButton
+                    label="Good"
+                    accessibilityLabel={`${area.label}: good`}
+                    selected={rating?.rating === 'good'}
+                    selectedColor={good}
+                    onPress={() => rate(area.key, 'good')}
+                  />
+                  <PillButton
+                    label="Tough"
+                    accessibilityLabel={`${area.label}: tough`}
+                    selected={isTough}
+                    selectedColor={tough}
+                    onPress={() => rate(area.key, 'tough')}
+                  />
+                </View>
+              </View>
+              {isTough && (
+                <View style={[styles.followUp, { backgroundColor: tint(tough, 0.35) }]}>
+                  <Text variant="overline" style={styles.overline}>
+                    {area.question}
+                  </Text>
+                  <View style={styles.tags}>
+                    {area.tags.map((tag) => (
+                      <Chip
+                        key={tag}
+                        label={tag}
+                        toneColor={tough}
+                        selected={rating.tags.includes(tag)}
+                        onToggle={() => toggleTag(area.key, tag)}
+                      />
+                    ))}
+                  </View>
+                </View>
+              )}
+            </View>
+          );
+        })}
+      </ScrollView>
+
+      <View style={[styles.footer, { paddingBottom: insets.bottom + tokens.space[4] }]}>
+        <Button label="Save check-in" onPress={onSave} />
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  page: { flex: 1, backgroundColor: tokens.color.surface.muted },
+  content: {
+    paddingHorizontal: tokens.space[6],
+    paddingBottom: tokens.space[6],
+    gap: tokens.space[4],
+  },
+  chosen: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    paddingLeft: 10,
+    paddingRight: tokens.space[3],
+    paddingVertical: 10,
+    borderRadius: tokens.radius.lg,
+    borderColor: tokens.color.border.strong,
+  },
+  chosenTile: {
+    width: 56,
+    height: 56,
+    borderRadius: 19,
+    borderWidth: tokens.borderWidth.default,
+    borderColor: tokens.color.border.strong,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  title: { gap: tokens.space[1] },
+  area: {
+    borderRadius: tokens.radius.xl,
+    backgroundColor: tokens.color.surface.card,
+    overflow: 'hidden',
+  },
+  areaClosed: { borderWidth: 1, borderColor: tokens.color.border.subtle },
+  areaOpen: { borderColor: tokens.color.border.strong },
+  areaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: tokens.space[2],
+    paddingLeft: tokens.space[4],
+    paddingRight: tokens.space[2],
+    paddingVertical: tokens.space[1],
+  },
+  areaLabel: { flexDirection: 'row', alignItems: 'center', gap: tokens.space[2], flexShrink: 1 },
+  choices: { flexDirection: 'row', gap: tokens.space[2] },
+  followUp: { padding: tokens.space[4], gap: tokens.space[2] },
+  overline: { textTransform: 'uppercase' },
+  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.space[2] },
+  footer: { paddingHorizontal: tokens.space[6], paddingTop: tokens.space[3] },
+});

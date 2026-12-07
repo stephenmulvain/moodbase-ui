@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import Svg, { ClipPath, Defs, G, Path, Rect } from 'react-native-svg';
 
 import { moodAccessibilityLabel, moods, type MoodLevel } from '../mood';
@@ -29,7 +30,7 @@ export interface MoodFaceProps {
 }
 
 export function MoodFace({ mood, size = 64, variant = 'plain', accessible = true }: MoodFaceProps) {
-  const clipId = `mood-face-${String(mood)}`;
+  const clipId = `mood-face-${String(mood)}-${useId().replace(/:/g, '')}`;
   return (
     <Svg
       width={size}

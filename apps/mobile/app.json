@@ -22,6 +22,8 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "scheme": "moodbase",
+    "plugins": ["expo-router"]
   }
 }
