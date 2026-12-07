@@ -1,34 +1,11 @@
-import { StatusBar } from 'expo-status-bar';
 import type { ReactNode } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { MoodFace } from './src/components/MoodFace';
-import { Text } from './src/components/Text';
-import { moodLevels, moods } from './src/mood';
-import { useMoodbaseFonts } from './src/theme/fonts';
-import { tokens, type TypeStyle } from './src/theme/tokens';
-
-/**
- * Build step 1: a foundations screen that renders every token and mood face,
- * so the Expo setup can be checked against Figma › Foundations before real screens are built.
- */
-export default function App() {
-  const [fontsLoaded, fontError] = useMoodbaseFonts();
-
-  return (
-    <SafeAreaProvider>
-      <StatusBar style="dark" />
-      {fontsLoaded || fontError ? (
-        <Foundations />
-      ) : (
-        <View style={styles.loading}>
-          <ActivityIndicator color={tokens.color.icon.default} accessibilityLabel="Loading" />
-        </View>
-      )}
-    </SafeAreaProvider>
-  );
-}
+import { MoodFace } from '../components/MoodFace';
+import { Text } from '../components/Text';
+import { moodLevels, moods } from '../mood';
+import { tokens, type TypeStyle } from '../theme/tokens';
 
 const typeSamples: [TypeStyle, string][] = [
   ['displayXl', 'Hello, nice to meet you'],
@@ -44,7 +21,8 @@ const typeSamples: [TypeStyle, string][] = [
   ['labelXs', 'Insights'],
 ];
 
-function Foundations() {
+/** Foundations: every token and mood face, to check against Figma › Foundations. */
+export default function Foundations() {
   const c = tokens.color;
   return (
     <SafeAreaView style={styles.page} edges={['top', 'left', 'right']}>

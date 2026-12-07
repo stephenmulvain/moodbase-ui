@@ -31,6 +31,10 @@
       "placeholder": { "$value": "#737373", "$description": "4.7:1 on white." }
     },
     "border": {
+      "subtle": {
+        "$value": "#D4D4D4",
+        "$description": "Quiet card outlines, e.g. an unrated area row. Decorative only."
+      },
       "strong": { "$value": "#171717", "$description": "Card and button outlines." },
       "control": {
         "$value": "#8F8F8F",

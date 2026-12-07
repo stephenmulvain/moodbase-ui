@@ -1,0 +1,60 @@
+import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
+
+import type { MoodLevel } from '../mood';
+import type { AreaKey, AreaRating } from './checkIns';
+
+interface Draft {
+  /** Set when editing a saved check-in. */
+  editingId?: string;
+  mood: MoodLevel;
+  areas: Partial<Record<AreaKey, AreaRating>>;
+}
+
+interface DraftValue {
+  draft: Draft;
+  setMood: (mood: MoodLevel) => void;
+  /** Picking the same rating again clears it ("Leave the rest"). */
+  rate: (area: AreaKey, rating: 'good' | 'tough') => void;
+  toggleTag: (area: AreaKey, tag: string) => void;
+  load: (draft: Draft) => void;
+}
+
+const DraftContext = createContext<DraftValue | null>(null);
+
+/** The check-in being filled in, shared by the three check-in screens. */
+export function CheckInDraftProvider({ children }: { children: ReactNode }) {
+  const [draft, setDraft] = useState<Draft>({ mood: 3, areas: {} });
+
+  const value = useMemo<DraftValue>(
+    () => ({
+      draft,
+      setMood: (mood) => setDraft((d) => ({ ...d, mood })),
+      rate: (area, rating) =>
+        setDraft((d) => {
+          const areas = { ...d.areas };
+          if (areas[area]?.rating === rating) delete areas[area];
+          else areas[area] = { area, rating, tags: [] };
+          return { ...d, areas };
+        }),
+      toggleTag: (area, tag) =>
+        setDraft((d) => {
+          const current = d.areas[area];
+          if (!current) return d;
+          const tags = current.tags.includes(tag)
+            ? current.tags.filter((t) => t !== tag)
+            : [...current.tags, tag];
+          return { ...d, areas: { ...d.areas, [area]: { ...current, tags } } };
+        }),
+      load: (next) => setDraft(next),
+    }),
+    [draft],
+  );
+
+  return <DraftContext.Provider value={value}>{children}</DraftContext.Provider>;
+}
+
+export function useCheckInDraft(): DraftValue {
+  const value = useContext(DraftContext);
+  if (!value) throw new Error('useCheckInDraft must be used inside <CheckInDraftProvider>');
+  return value;
+}
