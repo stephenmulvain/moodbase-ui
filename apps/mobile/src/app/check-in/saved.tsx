@@ -23,6 +23,8 @@ import { moods } from '../../mood';
 import { useCheckInDraft } from '../../state/checkInDraft';
 import { useCheckIns } from '../../state/checkIns';
 import { useSafetyPlan } from '../../state/safetyPlan';
+import { useSettings } from '../../state/settings';
+import { withName } from '../../settings/types';
 import { tint } from '../../theme/color';
 import { hardShadow } from '../../theme/shadow';
 import { tokens } from '../../theme/tokens';
@@ -33,6 +35,7 @@ export default function Saved() {
   const { checkIns, daysCheckedIn } = useCheckIns();
   const { load } = useCheckInDraft();
   const { hasPlan } = useSafetyPlan();
+  const { settings } = useSettings();
   const insets = useSafeAreaInsets();
   const checkIn = checkIns.find((c) => c.id === id);
   if (!checkIn) return null;
@@ -89,7 +92,7 @@ export default function Saved() {
         </View>
 
         <Text variant="bodyXl" tone="secondary" style={styles.center}>
-          Thanks for checking in. That’s {days} of looking after yourself.
+          Thanks for checking in{withName(settings.name)}. That’s {days} of looking after yourself.
         </Text>
 
         {needsSupport && (

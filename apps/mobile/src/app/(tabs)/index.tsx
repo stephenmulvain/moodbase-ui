@@ -23,6 +23,8 @@ import {
 import { moodAccessibilityLabel, moodLevels, moods } from '../../mood';
 import { useCheckIns } from '../../state/checkIns';
 import { useSafetyPlan } from '../../state/safetyPlan';
+import { useSettings } from '../../state/settings';
+import { withName } from '../../settings/types';
 import { tint } from '../../theme/color';
 import { hardShadow } from '../../theme/shadow';
 import { tokens } from '../../theme/tokens';
@@ -35,6 +37,7 @@ const BAND_LABELS = { morning: 'Morning', afternoon: 'Afternoon', evening: 'Even
 export default function Home() {
   const { checkIns, daysCheckedIn } = useCheckIns();
   const { hasPlan } = useSafetyPlan();
+  const { settings } = useSettings();
   const now = new Date();
   const days = weekDays(now);
   const latest = checkIns[0];
@@ -49,13 +52,9 @@ export default function Home() {
             <MoodFace mood={latest?.mood ?? 3} size={50} accessible={false} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text
-              variant="headingL"
-              accessibilityRole="header"
-              numberOfLines={1}
-              adjustsFontSizeToFit
-            >
+            <Text variant="headingL" accessibilityRole="header" numberOfLines={2}>
               {greeting(now)}
+              {withName(settings.name)}
             </Text>
             <Text variant="bodyS" tone="secondary">
               {daysCheckedIn === 0
