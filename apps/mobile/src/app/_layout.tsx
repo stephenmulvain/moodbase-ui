@@ -29,6 +29,7 @@ export default function RootLayout() {
                 <Stack.Screen name="diary/[id]" />
                 <Stack.Screen name="foundations" />
                 <Stack.Screen name="safety-plan" />
+                <Stack.Screen name="exercise/[id]" options={{ presentation: 'fullScreenModal' }} />
                 <Stack.Screen name="get-help" options={{ presentation: 'modal' }} />
               </Stack>
             </SafetyPlanProvider>
