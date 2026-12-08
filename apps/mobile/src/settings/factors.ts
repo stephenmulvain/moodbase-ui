@@ -1,3 +1,4 @@
+import type { CheckIn } from '../state/checkIns';
 import type { Factor } from './types';
 
 /** What was picked for each tracked factor in one check-in, e.g. { sleep: 'over8', meds: 'taken' }. */
@@ -71,4 +72,26 @@ export function describeFactors(
     const answer = factorOptions[f].find((o) => o.value === clean[f])?.label ?? '';
     return `${labels[f]}: ${answer}`;
   });
+}
+
+const sameDay = (a: Date, b: Date) =>
+  a.getFullYear() === b.getFullYear() &&
+  a.getMonth() === b.getMonth() &&
+  a.getDate() === b.getDate();
+
+/**
+ * Answers to carry into a new check-in: the latest answer for each factor from earlier today.
+ * Sleep and meds rarely change between morning and evening, so there's no need to ask twice.
+ * Answers from other days are never used.
+ */
+export function factorsFromToday(
+  checkIns: readonly CheckIn[],
+  now: Date = new Date(),
+): FactorValues {
+  const today = checkIns
+    .filter((c) => sameDay(new Date(c.createdAt), now))
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  const merged: FactorValues = {};
+  for (const c of today) Object.assign(merged, cleanFactors(c.factors));
+  return merged;
 }

@@ -1,9 +1,9 @@
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
 
 import type { MoodLevel } from '../mood';
-import { pickFactor, type FactorValues } from '../settings/factors';
+import { factorsFromToday, pickFactor, type FactorValues } from '../settings/factors';
 import type { Factor } from '../settings/types';
-import type { AreaKey, AreaRating } from './checkIns';
+import { useCheckIns, type AreaKey, type AreaRating } from './checkIns';
 
 interface Draft {
   /** Set when editing a saved check-in. */
@@ -11,6 +11,8 @@ interface Draft {
   mood: MoodLevel;
   areas: Partial<Record<AreaKey, AreaRating>>;
   factors: FactorValues;
+  /** True when the factor answers were carried over from earlier today. */
+  prefilled?: boolean;
 }
 
 interface DraftValue {
@@ -28,7 +30,12 @@ const DraftContext = createContext<DraftValue | null>(null);
 
 /** The check-in being filled in, shared by the three check-in screens. */
 export function CheckInDraftProvider({ children }: { children: ReactNode }) {
-  const [draft, setDraft] = useState<Draft>({ mood: 3, areas: {}, factors: {} });
+  const { checkIns } = useCheckIns();
+  // A new check-in starts with today's earlier answers for sleep, meds and so on.
+  const [draft, setDraft] = useState<Draft>(() => {
+    const factors = factorsFromToday(checkIns);
+    return { mood: 3, areas: {}, factors, prefilled: Object.keys(factors).length > 0 };
+  });
 
   const value = useMemo<DraftValue>(
     () => ({

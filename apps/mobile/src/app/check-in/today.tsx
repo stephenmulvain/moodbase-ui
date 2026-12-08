@@ -172,6 +172,11 @@ export default function HowDidTodayGo() {
             <Text variant="overline" tone="secondary" style={styles.overline}>
               What you track
             </Text>
+            {draft.prefilled && !draft.editingId && (
+              <Text variant="caption" tone="secondary">
+                Filled in from earlier today. Change anything that’s different.
+              </Text>
+            )}
             {tracked.map((factor) => {
               const Icon = factorIcons[factor];
               const label = factorLabels[factor];
