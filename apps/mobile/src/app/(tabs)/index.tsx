@@ -2,12 +2,12 @@ import { Link, router } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Button } from '../components/Button';
-import { MoodFace } from '../components/MoodFace';
-import { Text } from '../components/Text';
-import { moods } from '../mood';
-import { useCheckIns } from '../state/checkIns';
-import { tokens } from '../theme/tokens';
+import { Button } from '../../components/Button';
+import { MoodFace } from '../../components/MoodFace';
+import { Text } from '../../components/Text';
+import { moods } from '../../mood';
+import { useCheckIns } from '../../state/checkIns';
+import { tokens } from '../../theme/tokens';
 
 const time = (iso: string) =>
   new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
@@ -58,7 +58,7 @@ export default function Home() {
 
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: tokens.color.surface.page },
-  content: { padding: tokens.space[6], gap: tokens.space[4] },
+  content: { padding: tokens.space[6], paddingBottom: tokens.space[12], gap: tokens.space[4] },
   entry: {
     flexDirection: 'row',
     alignItems: 'center',
