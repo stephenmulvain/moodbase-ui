@@ -1,4 +1,4 @@
-import { Link, router } from 'expo-router';
+import { router } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -56,12 +56,6 @@ export default function Home() {
             </Text>
           </View>
         ))}
-
-        <Link href="/foundations" style={styles.link}>
-          <Text variant="labelM" tone="secondary">
-            Design foundations
-          </Text>
-        </Link>
       </ScrollView>
     </SafeAreaView>
   );
@@ -80,5 +74,4 @@ const styles = StyleSheet.create({
     borderColor: tokens.color.border.strong,
     backgroundColor: tokens.color.surface.card,
   },
-  link: { alignSelf: 'center', padding: tokens.space[3] },
 });
