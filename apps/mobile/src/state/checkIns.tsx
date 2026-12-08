@@ -1,5 +1,4 @@
 import { randomUUID } from 'expo-crypto';
-import type { SQLiteDatabase } from 'expo-sqlite';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import type { MoodLevel } from '../mood';
@@ -11,6 +10,7 @@ import {
   updateCheckIn,
 } from '../storage/db';
 import { countDays } from '../storage/rows';
+import { useDatabase } from './database';
 
 export type AreaKey = 'partner' | 'home' | 'work' | 'friends' | 'health' | 'money';
 
@@ -41,11 +41,6 @@ interface CheckInsValue {
   encrypted: boolean;
 }
 
-type Status =
-  | { state: 'loading' }
-  | { state: 'error'; message: string }
-  | { state: 'ready'; db: SQLiteDatabase; encrypted: boolean };
-
 const CheckInsContext = createContext<CheckInsValue | null>(null);
 
 /**
@@ -55,44 +50,33 @@ const CheckInsContext = createContext<CheckInsValue | null>(null);
 export function CheckInsProvider({
   children,
   loading,
-  failed,
 }: {
   children: ReactNode;
   loading: ReactNode;
-  failed: (message: string) => ReactNode;
 }) {
-  const [status, setStatus] = useState<Status>({ state: 'loading' });
-  const [checkIns, setCheckIns] = useState<CheckIn[]>([]);
+  const { db, encrypted } = useDatabase();
+  const [checkIns, setCheckIns] = useState<CheckIn[] | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    void (async () => {
-      try {
-        const { db, encrypted } = await openDatabase();
-        const all = await listCheckIns(db);
-        if (cancelled) return;
-        setCheckIns(all);
-        setStatus({ state: 'ready', db, encrypted });
-      } catch (error) {
-        if (!cancelled) setStatus({ state: 'error', message: String(error) });
-      }
-    })();
+    void listCheckIns(db).then((all) => {
+      if (!cancelled) setCheckIns(all);
+    });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [db]);
 
   const value = useMemo<CheckInsValue | null>(() => {
-    if (status.state !== 'ready') return null;
-    const { db } = status;
+    if (!checkIns) return null;
     return {
       checkIns,
-      encrypted: status.encrypted,
+      encrypted,
       daysCheckedIn: countDays(checkIns.map((c) => c.createdAt)),
       save: async (entry) => {
         const saved: CheckIn = { ...entry, id: randomUUID(), createdAt: new Date().toISOString() };
         await insertCheckIn(db, saved);
-        setCheckIns((all) => [saved, ...all]);
+        setCheckIns((all) => [saved, ...(all ?? [])]);
         return saved;
       },
       update: async (id, entry) => {
@@ -100,16 +84,15 @@ export function CheckInsProvider({
         if (!current) return;
         const next = { ...current, ...entry };
         await updateCheckIn(db, next);
-        setCheckIns((all) => all.map((c) => (c.id === id ? next : c)));
+        setCheckIns((all) => (all ?? []).map((c) => (c.id === id ? next : c)));
       },
       remove: async (id) => {
         await deleteCheckIn(db, id);
-        setCheckIns((all) => all.filter((c) => c.id !== id));
+        setCheckIns((all) => (all ?? []).filter((c) => c.id !== id));
       },
     };
-  }, [status, checkIns]);
+  }, [db, encrypted, checkIns]);
 
-  if (status.state === 'error') return failed(status.message);
   if (!value) return loading;
   return <CheckInsContext.Provider value={value}>{children}</CheckInsContext.Provider>;
 }

@@ -5,6 +5,8 @@ import { ActivityIndicator, View } from 'react-native';
 import { Text } from '../components/Text';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { CheckInsProvider } from '../state/checkIns';
+import { DatabaseProvider } from '../state/database';
+import { SafetyPlanProvider } from '../state/safetyPlan';
 import { useMoodbaseFonts } from '../theme/fonts';
 import { tokens } from '../theme/tokens';
 
@@ -15,17 +17,23 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <StatusBar style="dark" />
       {fontsLoaded || fontError ? (
-        <CheckInsProvider loading={<Loading />} failed={(message) => <Failed message={message} />}>
-          <Stack screenOptions={{ headerShown: false }}>
-            <Stack.Screen name="(tabs)" />
-            <Stack.Screen
-              name="check-in"
-              options={{ presentation: 'fullScreenModal', gestureEnabled: false }}
-            />
-            <Stack.Screen name="diary/[id]" />
-            <Stack.Screen name="foundations" />
-          </Stack>
-        </CheckInsProvider>
+        <DatabaseProvider loading={<Loading />} failed={(message) => <Failed message={message} />}>
+          <CheckInsProvider loading={<Loading />}>
+            <SafetyPlanProvider loading={<Loading />}>
+              <Stack screenOptions={{ headerShown: false }}>
+                <Stack.Screen name="(tabs)" />
+                <Stack.Screen
+                  name="check-in"
+                  options={{ presentation: 'fullScreenModal', gestureEnabled: false }}
+                />
+                <Stack.Screen name="diary/[id]" />
+                <Stack.Screen name="foundations" />
+                <Stack.Screen name="safety-plan" />
+                <Stack.Screen name="get-help" options={{ presentation: 'modal' }} />
+              </Stack>
+            </SafetyPlanProvider>
+          </CheckInsProvider>
+        </DatabaseProvider>
       ) : (
         <Loading />
       )}

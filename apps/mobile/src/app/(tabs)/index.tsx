@@ -3,10 +3,12 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '../../components/Button';
+import { PlanSectionRow } from '../../components/SafetyPlanParts';
 import { MoodFace } from '../../components/MoodFace';
 import { Text } from '../../components/Text';
 import { moods } from '../../mood';
 import { useCheckIns } from '../../state/checkIns';
+import { useSafetyPlan } from '../../state/safetyPlan';
 import { tokens } from '../../theme/tokens';
 
 const time = (iso: string) =>
@@ -18,6 +20,7 @@ const time = (iso: string) =>
  */
 export default function Home() {
   const { checkIns } = useCheckIns();
+  const { hasPlan } = useSafetyPlan();
   return (
     <SafeAreaView style={styles.page} edges={['top', 'left', 'right']}>
       <ScrollView contentContainerStyle={styles.content}>
@@ -30,6 +33,14 @@ export default function Home() {
             : `${String(checkIns.length)} ${checkIns.length === 1 ? 'check-in' : 'check-ins'} so far`}
         </Text>
         <Button label="Check in" onPress={() => router.push('/check-in')} />
+        <PlanSectionRow
+          number={6}
+          title="My safety plan"
+          summary={
+            hasPlan ? 'Your plan for hard days' : 'Make a plan on a calm day, for the hard ones'
+          }
+          onPress={() => router.push('/safety-plan')}
+        />
 
         {checkIns.map((c) => (
           <View key={c.id} style={styles.entry}>

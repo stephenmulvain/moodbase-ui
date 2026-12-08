@@ -1,0 +1,82 @@
+import type { PlanContact, SafetyPlan, StepKey } from './types';
+
+const contactLine = (c: PlanContact) => (c.phone ? `${c.name}: ${c.phone}` : c.name);
+
+const items = (plan: SafetyPlan, key: StepKey): string[] =>
+  key === 'peopleToAsk' || key === 'professionals'
+    ? plan[key].filter((c) => c.name.trim() || c.phone.trim()).map(contactLine)
+    : plan[key].map((s) => s.trim()).filter(Boolean);
+
+/** "Can't sleep, mind racing · +2 more", or "Not filled in yet". */
+export function summarise(plan: SafetyPlan, key: StepKey): string {
+  const all = items(plan, key);
+  const first = all[0];
+  if (!first) return 'Not filled in yet';
+  return all.length === 1 ? first : `${first} · +${String(all.length - 1)} more`;
+}
+
+export const isFilled = (plan: SafetyPlan, key: StepKey): boolean => items(plan, key).length > 0;
+
+/** Plain-text plan for "Share with someone I trust". */
+export function planToText(
+  plan: SafetyPlan,
+  sections: { key: StepKey; sectionTitle: string }[],
+): string {
+  const body = sections
+    .map((s, i) => {
+      const list = items(plan, s.key);
+      return `${String(i + 1)}. ${s.sectionTitle}\n${list.length ? list.map((l) => `- ${l}`).join('\n') : '- (not filled in yet)'}`;
+    })
+    .join('\n\n');
+  return `My safety plan\n\nIn danger right now? Call or text 988.\n\n${body}\n`;
+}
+
+/** Remove blank rows before saving, but keep the plan's shape. */
+export function tidy(plan: SafetyPlan): SafetyPlan {
+  const text = (list: string[]) => list.map((s) => s.trim()).filter(Boolean);
+  const people = (list: PlanContact[]) =>
+    list
+      .map((c) => ({ name: c.name.trim(), phone: c.phone.trim() }))
+      .filter((c) => c.name || c.phone);
+  return {
+    ...plan,
+    warningSigns: text(plan.warningSigns),
+    copingStrategies: text(plan.copingStrategies),
+    distractions: text(plan.distractions),
+    makingSafer: text(plan.makingSafer),
+    peopleToAsk: people(plan.peopleToAsk),
+    professionals: people(plan.professionals),
+  };
+}
+
+/** Parse a stored plan, filling in anything missing so old or damaged data still opens. */
+export function parsePlan(json: string | null | undefined, fallback: SafetyPlan): SafetyPlan {
+  if (!json) return fallback;
+  try {
+    const raw = JSON.parse(json) as Partial<Record<keyof SafetyPlan, unknown>>;
+    const strings = (v: unknown) =>
+      Array.isArray(v) ? v.filter((s): s is string => typeof s === 'string') : [];
+    const contacts = (v: unknown): PlanContact[] =>
+      Array.isArray(v)
+        ? v
+            .filter(
+              (c): c is PlanContact =>
+                typeof c === 'object' && c !== null && 'name' in c && 'phone' in c,
+            )
+            .map((c) => ({ name: String(c.name), phone: String(c.phone) }))
+        : [];
+    return {
+      updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : null,
+      warningSigns: strings(raw.warningSigns),
+      copingStrategies: strings(raw.copingStrategies),
+      distractions: strings(raw.distractions),
+      peopleToAsk: contacts(raw.peopleToAsk),
+      professionals: Array.isArray(raw.professionals)
+        ? contacts(raw.professionals)
+        : fallback.professionals,
+      makingSafer: strings(raw.makingSafer),
+    };
+  } catch {
+    return fallback;
+  }
+}

@@ -16,6 +16,12 @@ const migrations: string[] = [
      areas TEXT NOT NULL DEFAULT '[]'
    );
    CREATE INDEX check_ins_created_at ON check_ins (created_at DESC);`,
+  // v2: the safety plan, stored as one JSON document (there is only ever one plan).
+  `CREATE TABLE safety_plan (
+     id INTEGER PRIMARY KEY CHECK (id = 1),
+     data TEXT NOT NULL,
+     updated_at TEXT NOT NULL
+   );`,
 ];
 
 export interface Database {
@@ -81,4 +87,22 @@ export async function updateCheckIn(db: SQLiteDatabase, checkIn: CheckIn): Promi
 
 export async function deleteCheckIn(db: SQLiteDatabase, id: string): Promise<void> {
   await db.runAsync('DELETE FROM check_ins WHERE id = ?;', [id]);
+}
+
+export async function getSafetyPlanJson(db: SQLiteDatabase): Promise<string | null> {
+  const row = await db.getFirstAsync<{ data: string }>(
+    'SELECT data FROM safety_plan WHERE id = 1;',
+  );
+  return row?.data ?? null;
+}
+
+export async function saveSafetyPlanJson(
+  db: SQLiteDatabase,
+  data: string,
+  updatedAt: string,
+): Promise<void> {
+  await db.runAsync(
+    'INSERT INTO safety_plan (id, data, updated_at) VALUES (1, ?, ?) ON CONFLICT(id) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at;',
+    [data, updatedAt],
+  );
 }

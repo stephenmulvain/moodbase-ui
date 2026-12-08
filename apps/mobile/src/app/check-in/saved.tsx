@@ -17,10 +17,12 @@ import { Button } from '../../components/Button';
 import { IconButton } from '../../components/IconButton';
 import { MoodFace } from '../../components/MoodFace';
 import { PillButton } from '../../components/PillButton';
+import { PlanSectionRow } from '../../components/SafetyPlanParts';
 import { Text } from '../../components/Text';
 import { moods } from '../../mood';
 import { useCheckInDraft } from '../../state/checkInDraft';
 import { useCheckIns } from '../../state/checkIns';
+import { useSafetyPlan } from '../../state/safetyPlan';
 import { tint } from '../../theme/color';
 import { hardShadow } from '../../theme/shadow';
 import { tokens } from '../../theme/tokens';
@@ -30,6 +32,7 @@ export default function Saved() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { checkIns, daysCheckedIn } = useCheckIns();
   const { load } = useCheckInDraft();
+  const { hasPlan } = useSafetyPlan();
   const insets = useSafeAreaInsets();
   const checkIn = checkIns.find((c) => c.id === id);
   if (!checkIn) return null;
@@ -147,6 +150,13 @@ export default function Saved() {
                 />
               </View>
             </View>
+
+            <PlanSectionRow
+              number={6}
+              title="My safety plan"
+              summary={hasPlan ? 'Your steps for a hard day' : 'Make a plan for days like this'}
+              onPress={() => router.push('/safety-plan')}
+            />
           </>
         )}
       </ScrollView>
