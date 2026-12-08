@@ -1,17 +1,30 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react-native';
-import { useEffect } from 'react';
-import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import * as Haptics from 'expo-haptics';
+import { useEffect, useRef, type ReactNode } from 'react';
+import {
+  Animated,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '../../components/Button';
 import { IconButton } from '../../components/IconButton';
 import { MoodFace } from '../../components/MoodFace';
+import { MoodHero } from '../../components/MoodHero';
+import { MoodWord } from '../../components/MoodWord';
 import { Text } from '../../components/Text';
 import { moodAccessibilityLabel, moodLevels, moods, type MoodLevel } from '../../mood';
 import { useCheckInDraft } from '../../state/checkInDraft';
 import { useCheckIns } from '../../state/checkIns';
-import { tint } from '../../theme/color';
+import { useReducedMotion } from '../../theme/motion';
 import { tokens } from '../../theme/tokens';
 
 /** Check-in step 1, "How are you feeling?" (Figma: Check-in – Mood). */
@@ -38,8 +51,12 @@ export default function HowAreYouFeeling() {
   const { width } = useWindowDimensions();
   const mood = moods[draft.mood];
   const hero = Math.min(width - tokens.space[6] * 2, 354);
-  const step = (delta: -1 | 1) =>
-    setMood(Math.min(5, Math.max(1, draft.mood + delta)) as MoodLevel);
+  const choose = (level: MoodLevel) => {
+    if (level === draft.mood) return;
+    if (Platform.OS !== 'web') void Haptics.selectionAsync();
+    setMood(level);
+  };
+  const step = (delta: -1 | 1) => choose(Math.min(5, Math.max(1, draft.mood + delta)) as MoodLevel);
 
   return (
     <View style={[styles.page, { paddingTop: insets.top + tokens.space[2] }]}>
@@ -55,24 +72,7 @@ export default function HowAreYouFeeling() {
         </View>
 
         <View style={[styles.hero, { width: hero, height: hero * 0.79 }]}>
-          <View
-            style={[
-              styles.ring,
-              ringSize(hero * 1.09),
-              { backgroundColor: tint(mood.color, 0.45) },
-            ]}
-          />
-          <View style={[styles.ring, ringSize(hero * 0.79), { backgroundColor: mood.color }]} />
-          <View
-            style={[
-              styles.ring,
-              ringSize(hero * 0.64),
-              { backgroundColor: tint(mood.color, 0.08) },
-            ]}
-          />
-          <View style={styles.front}>
-            <MoodFace mood={draft.mood} size={hero * 0.42} accessible={false} />
-          </View>
+          <MoodHero mood={draft.mood} size={hero} />
           <View style={[styles.arrow, { left: 0 }]}>
             <IconButton
               icon={ChevronLeft}
@@ -93,13 +93,7 @@ export default function HowAreYouFeeling() {
           </View>
         </View>
 
-        <Text
-          variant="moodWord"
-          style={[styles.center, styles.front]}
-          accessibilityLiveRegion="polite"
-        >
-          {mood.label}
-        </Text>
+        <MoodWord mood={draft.mood} />
 
         <View style={styles.picker} accessibilityRole="radiogroup" accessibilityLabel="Mood">
           {moodLevels.map((level) => {
@@ -111,10 +105,11 @@ export default function HowAreYouFeeling() {
                 accessibilityRole="radio"
                 accessibilityState={{ checked: selected }}
                 accessibilityLabel={moodAccessibilityLabel(level)}
-                onPress={() => setMood(level)}
+                onPress={() => choose(level)}
                 style={styles.pickerItem}
               >
-                <View
+                <PickerTile
+                  selected={selected}
                   style={[
                     styles.tile,
                     {
@@ -127,7 +122,7 @@ export default function HowAreYouFeeling() {
                   ]}
                 >
                   <MoodFace mood={level} size={tile * 0.78} accessible={false} />
-                </View>
+                </PickerTile>
                 <Text
                   variant={selected ? 'headingS' : 'labelXs'}
                   tone={selected ? 'primary' : 'secondary'}
@@ -148,7 +143,33 @@ export default function HowAreYouFeeling() {
   );
 }
 
-const ringSize = (d: number) => ({ width: d, height: d, borderRadius: d / 2 });
+/** A mood tile in the row. Gives a small springy bounce when it becomes the chosen one. */
+function PickerTile({
+  selected,
+  style,
+  children,
+}: {
+  selected: boolean;
+  style: StyleProp<ViewStyle>;
+  children: ReactNode;
+}) {
+  const reduced = useReducedMotion();
+  const scale = useRef(new Animated.Value(1)).current;
+  const was = useRef(selected);
+  useEffect(() => {
+    if (selected && !was.current && !reduced) {
+      scale.setValue(0.82);
+      Animated.spring(scale, {
+        toValue: 1,
+        friction: 4,
+        tension: 160,
+        useNativeDriver: true,
+      }).start();
+    }
+    was.current = selected;
+  }, [selected, reduced, scale]);
+  return <Animated.View style={[style, { transform: [{ scale }] }]}>{children}</Animated.View>;
+}
 
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: tokens.color.surface.muted },
@@ -161,7 +182,6 @@ const styles = StyleSheet.create({
   front: { zIndex: 1 },
   center: { textAlign: 'center' },
   hero: { alignSelf: 'center', alignItems: 'center', justifyContent: 'center' },
-  ring: { position: 'absolute' },
   arrow: { position: 'absolute', top: '50%', marginTop: -24, zIndex: 1 },
   picker: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
   pickerItem: { alignItems: 'center', gap: 6, minWidth: tokens.size.touchTarget },
