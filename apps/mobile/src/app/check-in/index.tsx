@@ -28,6 +28,7 @@ export default function HowAreYouFeeling() {
         editingId: saved.id,
         mood: saved.mood,
         areas: Object.fromEntries(saved.areas.map((a) => [a.area, a])),
+        factors: saved.factors ?? {},
       });
     }
     // Only when the screen opens with a new ?edit value.

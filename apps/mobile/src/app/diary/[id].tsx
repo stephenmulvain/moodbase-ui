@@ -11,6 +11,8 @@ import { PillButton } from '../../components/PillButton';
 import { Text } from '../../components/Text';
 import { formatTime, groupByDay } from '../../diary/group';
 import { moods } from '../../mood';
+import { describeFactors } from '../../settings/factors';
+import { factorLabels } from '../../settings/types';
 import { useCheckIns } from '../../state/checkIns';
 import { hardShadow } from '../../theme/shadow';
 import { tokens } from '../../theme/tokens';
@@ -42,6 +44,7 @@ export default function DiaryEntryDetail() {
   const rated = areas
     .map((area) => ({ area, rating: checkIn.areas.find((a) => a.area === area.key) }))
     .filter((r) => r.rating);
+  const factorLines = describeFactors(checkIn.factors, factorLabels);
 
   const confirmDelete = () => {
     Alert.alert(`Delete ${when.replace(' at ', ', ')} check-in?`, 'This can’t be undone.', [
@@ -95,7 +98,7 @@ export default function DiaryEntryDetail() {
           <Text variant="headingS" accessibilityRole="header">
             How the day went
           </Text>
-          {rated.length === 0 ? (
+          {rated.length === 0 && factorLines.length === 0 ? (
             <Text variant="bodyS" tone="secondary">
               Nothing else added. That’s fine.
             </Text>
@@ -131,6 +134,11 @@ export default function DiaryEntryDetail() {
                 </View>
               );
             })
+          )}
+          {factorLines.length > 0 && (
+            <Text variant="bodyS" tone="secondary">
+              {factorLines.join(' · ')}
+            </Text>
           )}
         </View>
       </ScrollView>

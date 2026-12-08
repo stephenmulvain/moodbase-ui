@@ -1,3 +1,4 @@
+import type { FactorValues } from '../settings/factors';
 import type { AreaKey, AreaRating, CheckIn } from '../state/checkIns';
 
 /** One row of the `check_ins` table. `areas` is stored as JSON. */
@@ -7,6 +8,8 @@ export interface CheckInRow {
   updated_at: string;
   mood: number;
   areas: string;
+  /** JSON object of tracked-factor answers (v4). */
+  factors: string;
 }
 
 const areaKeys: readonly AreaKey[] = ['partner', 'home', 'work', 'friends', 'health', 'money'];
@@ -22,6 +25,24 @@ const isArea = (value: unknown): value is AreaRating => {
     v.tags.every((t) => typeof t === 'string')
   );
 };
+
+/**
+ * Tracked-factor answers. Only the shape is checked here (strings by name); unknown names or
+ * answers are dropped when shown, via cleanFactors.
+ */
+function parseFactors(json: string | undefined): FactorValues {
+  try {
+    const raw: unknown = JSON.parse(json ?? '{}');
+    if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return {};
+    return Object.fromEntries(
+      Object.entries(raw).filter(
+        (e): e is [string, string] => typeof e[1] === 'string' && e[1].length <= 20,
+      ),
+    ) as FactorValues;
+  } catch {
+    return {};
+  }
+}
 
 /**
  * Turns a stored row back into a check-in. Returns null for a row that can't be trusted
@@ -40,6 +61,7 @@ export function rowToCheckIn(row: CheckInRow): CheckIn | null {
     createdAt: row.created_at,
     mood: row.mood as CheckIn['mood'],
     areas: Array.isArray(areas) ? areas.filter(isArea) : [],
+    factors: parseFactors(row.factors),
   };
 }
 
@@ -50,6 +72,7 @@ export function checkInToRow(checkIn: CheckIn, updatedAt: string): CheckInRow {
     updated_at: updatedAt,
     mood: checkIn.mood,
     areas: JSON.stringify(checkIn.areas),
+    factors: JSON.stringify(checkIn.factors ?? {}),
   };
 }
 
