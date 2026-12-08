@@ -31,6 +31,7 @@ export default function RootLayout() {
                       options={{ presentation: 'fullScreenModal', gestureEnabled: false }}
                     />
                     <Stack.Screen name="diary/[id]" />
+                    <Stack.Screen name="insights/[factor]" />
                     <Stack.Screen name="foundations" />
                     <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
                     <Stack.Screen name="safety-plan" />

@@ -34,7 +34,12 @@ if (typeof window !== 'undefined' && window.location.search.includes('demo')) {
     const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - daysAgo, hour);
     if (d > now) continue;
     const id = `demo-${String(daysAgo)}-${String(hour)}`;
-    store.set(id, { id, createdAt: d.toISOString(), mood, areas: [] });
+    // Sample answers that line up with mood, so Insights has something to show.
+    const factors = {
+      sleep: mood >= 4 ? 'over8' : mood === 3 ? '6to8' : 'under6',
+      meds: mood <= 2 && daysAgo % 2 === 0 ? 'missed' : 'taken',
+    };
+    store.set(id, { id, createdAt: d.toISOString(), mood, areas: [], factors });
   }
 }
 const fakeDb = {} as SQLiteDatabase;

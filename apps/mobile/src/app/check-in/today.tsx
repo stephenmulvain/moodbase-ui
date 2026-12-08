@@ -1,21 +1,12 @@
 import { router } from 'expo-router';
-import {
-  Cannabis,
-  ChevronLeft,
-  Coffee,
-  Dumbbell,
-  Flower2,
-  Moon,
-  Pill,
-  Wine,
-  type LucideIcon,
-} from 'lucide-react-native';
+import { ChevronLeft } from 'lucide-react-native';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { areas } from '../../areas';
 import { Button } from '../../components/Button';
+import { factorIcons } from '../../components/factorIcons';
 import { Chip } from '../../components/Chip';
 import { IconButton } from '../../components/IconButton';
 import { MoodFace } from '../../components/MoodFace';
@@ -33,16 +24,6 @@ import { tokens } from '../../theme/tokens';
 
 const good = tokens.color.mood.happy;
 const tough = tokens.color.mood.struggling;
-
-const factorIcons: Record<Factor, LucideIcon> = {
-  sleep: Moon,
-  meds: Pill,
-  drinks: Wine,
-  exercise: Dumbbell,
-  meditation: Flower2,
-  caffeine: Coffee,
-  marijuana: Cannabis,
-};
 
 /** Check-in step 2, "How did today go?" (Figma: Check-in – Your day). */
 export default function HowDidTodayGo() {
