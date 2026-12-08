@@ -17,12 +17,12 @@ export default function RootLayout() {
       {fontsLoaded || fontError ? (
         <CheckInsProvider loading={<Loading />} failed={(message) => <Failed message={message} />}>
           <Stack screenOptions={{ headerShown: false }}>
-            <Stack.Screen name="index" />
+            <Stack.Screen name="(tabs)" />
             <Stack.Screen
               name="check-in"
               options={{ presentation: 'fullScreenModal', gestureEnabled: false }}
             />
-            <Stack.Screen name="breathe" />
+            <Stack.Screen name="diary/[id]" />
             <Stack.Screen name="foundations" />
           </Stack>
         </CheckInsProvider>

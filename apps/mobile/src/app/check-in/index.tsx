@@ -1,5 +1,6 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react-native';
+import { useEffect } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -9,12 +10,29 @@ import { MoodFace } from '../../components/MoodFace';
 import { Text } from '../../components/Text';
 import { moodAccessibilityLabel, moodLevels, moods, type MoodLevel } from '../../mood';
 import { useCheckInDraft } from '../../state/checkInDraft';
+import { useCheckIns } from '../../state/checkIns';
 import { tint } from '../../theme/color';
 import { tokens } from '../../theme/tokens';
 
 /** Check-in step 1, "How are you feeling?" (Figma: Check-in – Mood). */
 export default function HowAreYouFeeling() {
-  const { draft, setMood } = useCheckInDraft();
+  const { draft, setMood, load } = useCheckInDraft();
+  const { checkIns } = useCheckIns();
+  const { edit } = useLocalSearchParams<{ edit?: string }>();
+
+  // Opened from the Diary with ?edit=<id>: start from the saved check-in.
+  useEffect(() => {
+    const saved = edit ? checkIns.find((c) => c.id === edit) : undefined;
+    if (saved && draft.editingId !== saved.id) {
+      load({
+        editingId: saved.id,
+        mood: saved.mood,
+        areas: Object.fromEntries(saved.areas.map((a) => [a.area, a])),
+      });
+    }
+    // Only when the screen opens with a new ?edit value.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [edit]);
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const mood = moods[draft.mood];
