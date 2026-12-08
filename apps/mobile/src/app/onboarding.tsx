@@ -17,6 +17,13 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 're
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '../components/Button';
+import {
+  DoodleWallpaper,
+  HappyRecipeScene,
+  HelloScene,
+  HowAreYouScene,
+  PromiseStickers,
+} from '../components/onboarding/Art';
 import { Chip } from '../components/Chip';
 import { MoodFace } from '../components/MoodFace';
 import { PillButton } from '../components/PillButton';
@@ -77,38 +84,13 @@ export default function Onboarding() {
             moodbase
           </Text>
           <Text variant="displayL" style={styles.center}>
-            Hello, nice to meet you
+            {'Hello,\nnice to meet you'}
           </Text>
           <Text variant="bodyM" style={styles.center}>
             Moodbase is a calm, private place to notice how you feel, one mood at a time.
           </Text>
-          <View style={styles.hero} accessible={false}>
-            <View style={[styles.bubble, hardShadow('s', 2)]}>
-              <Text variant="headingM">Hi!</Text>
-            </View>
-            <Hand
-              size={56}
-              color={tokens.color.icon.default}
-              strokeWidth={1.75}
-              style={styles.hand}
-            />
-            <View style={styles.bigFace}>
-              <MoodFace mood={4} size={120} accessible={false} />
-            </View>
-          </View>
-          <View style={styles.promises}>
-            <PromiseSticker icon={KeyRound} label="Encrypted" color={tokens.color.mood.content} />
-            <PromiseSticker
-              icon={MegaphoneOff}
-              label="No ads, ever"
-              color={tokens.color.mood.happy}
-            />
-            <PromiseSticker
-              icon={Users}
-              label="Only you can read it"
-              color={tokens.color.mood.low}
-            />
-          </View>
+          <HelloScene />
+          <PromiseStickers />
         </ScrollView>
         <Footer>
           <Button label="Get started" onPress={() => setStep(1)} />
@@ -166,32 +148,10 @@ export default function Onboarding() {
             Check in, in seconds
           </Text>
           <Text variant="bodyM" style={styles.center}>
-            Tap a face. Add how you feel and what happened, only if you want to.
+            Tap a face. Add how you feel, or what happened, only if you want to.
           </Text>
-          <View style={styles.orbit} accessible={false}>
-            <View style={styles.orbitRing}>
-              <Text variant="displayXl" style={{ fontSize: 72, lineHeight: 76 }}>
-                ?
-              </Text>
-            </View>
-            {moodLevels.map((level, i) => {
-              const angle = (Math.PI * 2 * i) / moodLevels.length - Math.PI / 2;
-              return (
-                <View
-                  key={level}
-                  style={[
-                    styles.orbitFace,
-                    {
-                      backgroundColor: moods[level].color,
-                      left: 110 + Math.cos(angle) * 105,
-                      top: 110 + Math.sin(angle) * 105,
-                    },
-                  ]}
-                >
-                  <MoodFace mood={level} size={44} accessible={false} />
-                </View>
-              );
-            })}
+          <View style={{ marginTop: tokens.space[12] }}>
+            <HowAreYouScene />
           </View>
         </ScrollView>
         <Footer>
@@ -202,12 +162,6 @@ export default function Onboarding() {
   }
 
   if (step === 3) {
-    const stickers: { icon: LucideIcon; label: string }[] = [
-      { icon: Moon, label: '8h sleep' },
-      { icon: Sun, label: 'Sunny walk' },
-      { icon: Users, label: 'Friends' },
-      { icon: Pill, label: 'Meds taken' },
-    ];
     return (
       <Screen background={tokens.color.mood.low}>
         <Top step={3} onSkip={skip} />
@@ -219,32 +173,7 @@ export default function Onboarding() {
             Moodbase spots what lifts you up and what drags you down, so you can do more of what
             works.
           </Text>
-          <View style={styles.recipe} accessible={false}>
-            <View style={styles.sun}>
-              <MoodFace mood={5} size={96} accessible={false} />
-            </View>
-            <View style={styles.stickers}>
-              {stickers.map(({ icon: Icon, label }) => (
-                <View key={label} style={styles.sticker}>
-                  <Icon size={14} color={tokens.color.icon.default} />
-                  <Text variant="labelXs">{label}</Text>
-                </View>
-              ))}
-            </View>
-          </View>
-          <View style={[styles.recipeCard, hardShadow('m', 1.5)]}>
-            <Text variant="overline" style={styles.upper}>
-              Your happy recipe
-            </Text>
-            <Text variant="headingS">Happiest after 7h+ sleep</Text>
-            <Text variant="labelXs" tone="secondary">
-              Content or Happy on 10 of 12 days
-            </Text>
-          </View>
-          <View style={[styles.watch, hardShadow('s', 1.5)]}>
-            <CloudRain size={16} color={tokens.color.icon.default} />
-            <Text variant="labelS">Watch out: rainy mornings</Text>
-          </View>
+          <HappyRecipeScene />
           <Text variant="caption" tone="secondary" style={styles.center}>
             An example. Your own patterns appear after a week or two of check-ins.
           </Text>
@@ -344,7 +273,10 @@ export default function Onboarding() {
 
 function Screen({ background, children }: { background: string; children: ReactNode }) {
   return (
-    <SafeAreaView style={[styles.page, { backgroundColor: background }]}>{children}</SafeAreaView>
+    <SafeAreaView style={[styles.page, { backgroundColor: background }]}>
+      <DoodleWallpaper />
+      {children}
+    </SafeAreaView>
   );
 }
 
@@ -387,27 +319,6 @@ function Top({ step, onSkip }: { step: number; onSkip?: () => void }) {
           onPress={onSkip}
         />
       )}
-    </View>
-  );
-}
-
-function PromiseSticker({
-  icon: Icon,
-  label,
-  color,
-}: {
-  icon: LucideIcon;
-  label: string;
-  color: string;
-}) {
-  return (
-    <View style={[styles.promise, hardShadow('m', 2), { backgroundColor: color }]}>
-      <View style={styles.promiseIcon}>
-        <Icon size={22} color={tokens.color.icon.default} strokeWidth={2} />
-      </View>
-      <Text variant="headingS" style={styles.center}>
-        {label}
-      </Text>
     </View>
   );
 }
