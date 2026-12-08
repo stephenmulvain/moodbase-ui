@@ -38,3 +38,14 @@ export function deleteCheckIn(_db: SQLiteDatabase, id: string): Promise<void> {
   store.delete(id);
   return Promise.resolve();
 }
+
+let plan: string | null = null;
+
+export function getSafetyPlanJson(): Promise<string | null> {
+  return Promise.resolve(plan);
+}
+
+export function saveSafetyPlanJson(_db: SQLiteDatabase, data: string): Promise<void> {
+  plan = data;
+  return Promise.resolve();
+}
