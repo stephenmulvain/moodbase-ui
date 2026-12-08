@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { ChevronLeft } from 'lucide-react-native';
+import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -27,12 +28,22 @@ export default function HowDidTodayGo() {
   const insets = useSafeAreaInsets();
   const mood = moods[draft.mood];
 
-  const onSave = () => {
-    const entry = { mood: draft.mood, areas: Object.values(draft.areas) };
-    let id = draft.editingId;
-    if (id) update(id, entry);
-    else id = save(entry).id;
-    router.replace({ pathname: '/check-in/saved', params: { id } });
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState(false);
+
+  const onSave = async () => {
+    setSaving(true);
+    setSaveError(false);
+    try {
+      const entry = { mood: draft.mood, areas: Object.values(draft.areas) };
+      let id = draft.editingId;
+      if (id) await update(id, entry);
+      else id = (await save(entry)).id;
+      router.replace({ pathname: '/check-in/saved', params: { id } });
+    } catch {
+      setSaveError(true);
+      setSaving(false);
+    }
   };
 
   return (
@@ -126,7 +137,16 @@ export default function HowDidTodayGo() {
       </ScrollView>
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + tokens.space[4] }]}>
-        <Button label="Save check-in" onPress={onSave} />
+        {saveError && (
+          <Text variant="bodyS" style={styles.error} accessibilityRole="alert">
+            Your check-in couldn’t be saved. Nothing was lost. Please try again.
+          </Text>
+        )}
+        <Button
+          label={saving ? 'Saving…' : 'Save check-in'}
+          disabled={saving}
+          onPress={() => void onSave()}
+        />
       </View>
     </View>
   );
@@ -180,5 +200,6 @@ const styles = StyleSheet.create({
   followUp: { padding: tokens.space[4], gap: tokens.space[2] },
   overline: { textTransform: 'uppercase' },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.space[2] },
-  footer: { paddingHorizontal: tokens.space[6], paddingTop: tokens.space[3] },
+  footer: { paddingHorizontal: tokens.space[6], paddingTop: tokens.space[3], gap: tokens.space[2] },
+  error: { textAlign: 'center' },
 });

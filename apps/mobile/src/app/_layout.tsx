@@ -1,8 +1,9 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, View } from 'react-native';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { Text } from '../components/Text';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { CheckInsProvider } from '../state/checkIns';
 import { useMoodbaseFonts } from '../theme/fonts';
 import { tokens } from '../theme/tokens';
@@ -14,7 +15,7 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <StatusBar style="dark" />
       {fontsLoaded || fontError ? (
-        <CheckInsProvider>
+        <CheckInsProvider loading={<Loading />} failed={(message) => <Failed message={message} />}>
           <Stack screenOptions={{ headerShown: false }}>
             <Stack.Screen name="index" />
             <Stack.Screen
@@ -26,17 +27,41 @@ export default function RootLayout() {
           </Stack>
         </CheckInsProvider>
       ) : (
-        <View
-          style={{
-            flex: 1,
-            alignItems: 'center',
-            justifyContent: 'center',
-            backgroundColor: tokens.color.surface.page,
-          }}
-        >
-          <ActivityIndicator color={tokens.color.icon.default} accessibilityLabel="Loading" />
-        </View>
+        <Loading />
       )}
     </SafeAreaProvider>
   );
 }
+
+function Loading() {
+  return (
+    <View style={centered}>
+      <ActivityIndicator color={tokens.color.icon.default} accessibilityLabel="Loading" />
+    </View>
+  );
+}
+
+/** Shown if the database can't be opened. Nothing is deleted; restarting usually fixes it. */
+function Failed({ message }: { message: string }) {
+  return (
+    <View style={[centered, { padding: tokens.space[6], gap: tokens.space[3] }]}>
+      <Text variant="headingM" accessibilityRole="header">
+        Your check-ins couldn’t be opened
+      </Text>
+      <Text variant="bodyM" tone="secondary" style={{ textAlign: 'center' }}>
+        Nothing has been deleted. Close Moodbase and open it again. If this keeps happening, your
+        phone may need to be unlocked first.
+      </Text>
+      <Text variant="caption" tone="tertiary" selectable>
+        {message}
+      </Text>
+    </View>
+  );
+}
+
+const centered = {
+  flex: 1,
+  alignItems: 'center' as const,
+  justifyContent: 'center' as const,
+  backgroundColor: tokens.color.surface.page,
+};
