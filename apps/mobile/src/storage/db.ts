@@ -1,7 +1,7 @@
-import { openDatabaseAsync, type SQLiteDatabase } from 'expo-sqlite';
+import { deleteDatabaseAsync, openDatabaseAsync, type SQLiteDatabase } from 'expo-sqlite';
 
 import type { CheckIn } from '../state/checkIns';
-import { getDatabaseKey } from './key';
+import { deleteDatabaseKey, getDatabaseKey } from './key';
 import { checkInToRow, rowToCheckIn, type CheckInRow } from './rows';
 
 const DATABASE_NAME = 'moodbase.db';
@@ -122,4 +122,14 @@ export async function saveSettingsJson(db: SQLiteDatabase, data: string): Promis
     'INSERT INTO settings (id, data) VALUES (1, ?) ON CONFLICT(id) DO UPDATE SET data = excluded.data;',
     [data],
   );
+}
+
+/**
+ * "Delete all data": closes the database, deletes the file (and its WAL files), then forgets the
+ * key. Even a leftover copy of the file couldn't be read without the key.
+ */
+export async function deleteAllData(db: SQLiteDatabase): Promise<void> {
+  await db.closeAsync();
+  await deleteDatabaseAsync(DATABASE_NAME);
+  await deleteDatabaseKey();
 }

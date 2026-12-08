@@ -12,6 +12,7 @@ describe('settings', () => {
       reminders: [],
       trackedFactors: ['sleep', 'meds'],
       weatherEnabled: false,
+      appLock: false,
     });
   });
 
@@ -36,5 +37,12 @@ describe('settings', () => {
   it('adds the name to a greeting only when there is one', () => {
     assert.equal(`Good morning${withName('  Daniel ')}`, 'Good morning, Daniel');
     assert.equal(`Good morning${withName('')}`, 'Good morning');
+  });
+});
+
+describe('app lock', () => {
+  it('is off unless saved as true', () => {
+    assert.equal(parseSettings(JSON.stringify({ appLock: 'yes' })).appLock, false);
+    assert.equal(parseSettings(JSON.stringify({ appLock: true })).appLock, true);
   });
 });
