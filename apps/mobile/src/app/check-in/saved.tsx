@@ -49,6 +49,7 @@ export default function Saved() {
       editingId: checkIn.id,
       mood: checkIn.mood,
       areas: Object.fromEntries(checkIn.areas.map((a) => [a.area, a])),
+      factors: checkIn.factors ?? {},
     });
     router.replace('/check-in');
   };

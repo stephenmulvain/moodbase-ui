@@ -1,5 +1,15 @@
 import { router } from 'expo-router';
-import { ChevronLeft } from 'lucide-react-native';
+import {
+  Cannabis,
+  ChevronLeft,
+  Coffee,
+  Dumbbell,
+  Flower2,
+  Moon,
+  Pill,
+  Wine,
+  type LucideIcon,
+} from 'lucide-react-native';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -12,8 +22,11 @@ import { MoodFace } from '../../components/MoodFace';
 import { PillButton } from '../../components/PillButton';
 import { Text } from '../../components/Text';
 import { moods } from '../../mood';
+import { factorOptions } from '../../settings/factors';
+import { factorLabels, type Factor } from '../../settings/types';
 import { useCheckInDraft } from '../../state/checkInDraft';
 import { useCheckIns } from '../../state/checkIns';
+import { useSettings } from '../../state/settings';
 import { tint } from '../../theme/color';
 import { hardShadow } from '../../theme/shadow';
 import { tokens } from '../../theme/tokens';
@@ -21,9 +34,24 @@ import { tokens } from '../../theme/tokens';
 const good = tokens.color.mood.happy;
 const tough = tokens.color.mood.struggling;
 
+const factorIcons: Record<Factor, LucideIcon> = {
+  sleep: Moon,
+  meds: Pill,
+  drinks: Wine,
+  exercise: Dumbbell,
+  meditation: Flower2,
+  caffeine: Coffee,
+  marijuana: Cannabis,
+};
+
 /** Check-in step 2, "How did today go?" (Figma: Check-in – Your day). */
 export default function HowDidTodayGo() {
-  const { draft, rate, toggleTag } = useCheckInDraft();
+  const { draft, rate, toggleTag, setFactor } = useCheckInDraft();
+  const { settings } = useSettings();
+  // Settings › What you track, in the same order as Settings.
+  const tracked = (Object.keys(factorLabels) as Factor[]).filter((f) =>
+    settings.trackedFactors.includes(f),
+  );
   const { save, update } = useCheckIns();
   const insets = useSafeAreaInsets();
   const mood = moods[draft.mood];
@@ -35,7 +63,11 @@ export default function HowDidTodayGo() {
     setSaving(true);
     setSaveError(false);
     try {
-      const entry = { mood: draft.mood, areas: Object.values(draft.areas) };
+      const entry = {
+        mood: draft.mood,
+        areas: Object.values(draft.areas),
+        factors: draft.factors,
+      };
       let id = draft.editingId;
       if (id) await update(id, entry);
       else id = (await save(entry)).id;
@@ -134,6 +166,37 @@ export default function HowDidTodayGo() {
             </View>
           );
         })}
+
+        {tracked.length > 0 && (
+          <View style={styles.tracked}>
+            <Text variant="overline" tone="secondary" style={styles.overline}>
+              What you track
+            </Text>
+            {tracked.map((factor) => {
+              const Icon = factorIcons[factor];
+              const label = factorLabels[factor];
+              return (
+                <View key={factor} style={[styles.area, styles.areaClosed, styles.factor]}>
+                  <View style={styles.areaLabel} accessible accessibilityRole="header">
+                    <Icon size={22} color={tokens.color.icon.default} strokeWidth={2} />
+                    <Text variant="labelM">{label}</Text>
+                  </View>
+                  <View style={styles.factorChoices}>
+                    {factorOptions[factor].map((option) => (
+                      <PillButton
+                        key={option.value}
+                        label={option.label}
+                        accessibilityLabel={`${label}: ${option.label}`}
+                        selected={draft.factors[factor] === option.value}
+                        onPress={() => setFactor(factor, option.value)}
+                      />
+                    ))}
+                  </View>
+                </View>
+              );
+            })}
+          </View>
+        )}
       </ScrollView>
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + tokens.space[4] }]}>
@@ -197,6 +260,14 @@ const styles = StyleSheet.create({
   },
   areaLabel: { flexDirection: 'row', alignItems: 'center', gap: tokens.space[2], flexShrink: 1 },
   choices: { flexDirection: 'row', gap: tokens.space[2] },
+  tracked: { gap: tokens.space[2], marginTop: tokens.space[2] },
+  factor: {
+    gap: tokens.space[2],
+    paddingHorizontal: tokens.space[4],
+    paddingTop: tokens.space[3],
+    paddingBottom: tokens.space[3],
+  },
+  factorChoices: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.space[2] },
   followUp: { padding: tokens.space[4], gap: tokens.space[2] },
   overline: { textTransform: 'uppercase' },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.space[2] },

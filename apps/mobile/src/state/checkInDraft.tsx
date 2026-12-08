@@ -1,6 +1,8 @@
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
 
 import type { MoodLevel } from '../mood';
+import { pickFactor, type FactorValues } from '../settings/factors';
+import type { Factor } from '../settings/types';
 import type { AreaKey, AreaRating } from './checkIns';
 
 interface Draft {
@@ -8,6 +10,7 @@ interface Draft {
   editingId?: string;
   mood: MoodLevel;
   areas: Partial<Record<AreaKey, AreaRating>>;
+  factors: FactorValues;
 }
 
 interface DraftValue {
@@ -16,6 +19,8 @@ interface DraftValue {
   /** Picking the same rating again clears it ("Leave the rest"). */
   rate: (area: AreaKey, rating: 'good' | 'tough') => void;
   toggleTag: (area: AreaKey, tag: string) => void;
+  /** Picking the same answer again clears it. */
+  setFactor: (factor: Factor, value: string) => void;
   load: (draft: Draft) => void;
 }
 
@@ -23,7 +28,7 @@ const DraftContext = createContext<DraftValue | null>(null);
 
 /** The check-in being filled in, shared by the three check-in screens. */
 export function CheckInDraftProvider({ children }: { children: ReactNode }) {
-  const [draft, setDraft] = useState<Draft>({ mood: 3, areas: {} });
+  const [draft, setDraft] = useState<Draft>({ mood: 3, areas: {}, factors: {} });
 
   const value = useMemo<DraftValue>(
     () => ({
@@ -45,6 +50,8 @@ export function CheckInDraftProvider({ children }: { children: ReactNode }) {
             : [...current.tags, tag];
           return { ...d, areas: { ...d.areas, [area]: { ...current, tags } } };
         }),
+      setFactor: (factor, value) =>
+        setDraft((d) => ({ ...d, factors: pickFactor(d.factors, factor, value) })),
       load: (next) => setDraft(next),
     }),
     [draft],

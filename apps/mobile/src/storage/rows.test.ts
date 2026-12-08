@@ -10,6 +10,7 @@ const row = (overrides: Partial<CheckInRow> = {}): CheckInRow => ({
   updated_at: '2026-12-07T18:00:00.000Z',
   mood: 1,
   areas: JSON.stringify([{ area: 'partner', rating: 'tough', tags: ['Argument'] }]),
+  factors: JSON.stringify({ sleep: 'over8', meds: 'taken' }),
   ...overrides,
 });
 
@@ -24,6 +25,12 @@ describe('check-in rows', () => {
     const checkIn = rowToCheckIn(row());
     assert.ok(checkIn);
     assert.equal(checkInToRow(checkIn, '2026-12-08T00:00:00.000Z').created_at, checkIn.createdAt);
+  });
+
+  it('keeps tracked-factor answers and survives old or damaged rows', () => {
+    assert.deepEqual(rowToCheckIn(row())?.factors, { sleep: 'over8', meds: 'taken' });
+    assert.deepEqual(rowToCheckIn(row({ factors: 'not json' }))?.factors, {});
+    assert.deepEqual(rowToCheckIn(row({ factors: '[1]' }))?.factors, {});
   });
 
   it('rejects a mood outside 1–5', () => {

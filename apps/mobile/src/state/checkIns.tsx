@@ -1,6 +1,7 @@
 import { randomUUID } from 'expo-crypto';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
+import type { FactorValues } from '../settings/factors';
 import type { MoodLevel } from '../mood';
 import {
   deleteCheckIn,
@@ -26,6 +27,8 @@ export interface CheckIn {
   createdAt: string;
   mood: MoodLevel;
   areas: AreaRating[];
+  /** Answers for the factors turned on in Settings › What you track. */
+  factors?: FactorValues;
 }
 
 type Entry = Omit<CheckIn, 'id' | 'createdAt'>;

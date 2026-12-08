@@ -27,6 +27,8 @@ const migrations: string[] = [
      id INTEGER PRIMARY KEY CHECK (id = 1),
      data TEXT NOT NULL
    );`,
+  // v4: answers for tracked factors (sleep, meds…) on each check-in, as JSON.
+  `ALTER TABLE check_ins ADD COLUMN factors TEXT NOT NULL DEFAULT '{}';`,
 ];
 
 export interface Database {
@@ -74,20 +76,18 @@ export async function listCheckIns(db: SQLiteDatabase): Promise<CheckIn[]> {
 export async function insertCheckIn(db: SQLiteDatabase, checkIn: CheckIn): Promise<void> {
   const r = checkInToRow(checkIn, checkIn.createdAt);
   await db.runAsync(
-    'INSERT INTO check_ins (id, created_at, updated_at, mood, areas) VALUES (?, ?, ?, ?, ?);',
-    [r.id, r.created_at, r.updated_at, r.mood, r.areas],
+    'INSERT INTO check_ins (id, created_at, updated_at, mood, areas, factors) VALUES (?, ?, ?, ?, ?, ?);',
+    [r.id, r.created_at, r.updated_at, r.mood, r.areas, r.factors],
   );
 }
 
-/** Updates mood and areas. `created_at` is never changed (spec §6.2). */
+/** Updates mood, areas and factors. `created_at` is never changed (spec §6.2). */
 export async function updateCheckIn(db: SQLiteDatabase, checkIn: CheckIn): Promise<void> {
   const r = checkInToRow(checkIn, new Date().toISOString());
-  await db.runAsync('UPDATE check_ins SET mood = ?, areas = ?, updated_at = ? WHERE id = ?;', [
-    r.mood,
-    r.areas,
-    r.updated_at,
-    r.id,
-  ]);
+  await db.runAsync(
+    'UPDATE check_ins SET mood = ?, areas = ?, factors = ?, updated_at = ? WHERE id = ?;',
+    [r.mood, r.areas, r.factors, r.updated_at, r.id],
+  );
 }
 
 export async function deleteCheckIn(db: SQLiteDatabase, id: string): Promise<void> {
