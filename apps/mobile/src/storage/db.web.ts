@@ -7,6 +7,36 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 import type { CheckIn } from '../state/checkIns';
 
 const store = new Map<string, CheckIn>();
+
+// Browser preview only: open with ?demo to start with two weeks of sample check-ins.
+if (typeof window !== 'undefined' && window.location.search.includes('demo')) {
+  const now = new Date();
+  const sample: [number, number, CheckIn['mood']][] = [
+    [0, 9, 3],
+    [1, 8, 4],
+    [1, 19, 5],
+    [2, 9, 4],
+    [2, 14, 4],
+    [3, 9, 5],
+    [3, 20, 5],
+    [4, 9, 2],
+    [4, 13, 4],
+    [5, 8, 3],
+    [6, 9, 4],
+    [6, 20, 5],
+    [8, 9, 2],
+    [9, 19, 4],
+    [10, 9, 1],
+    [11, 14, 3],
+    [12, 20, 4],
+  ];
+  for (const [daysAgo, hour, mood] of sample) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - daysAgo, hour);
+    if (d > now) continue;
+    const id = `demo-${String(daysAgo)}-${String(hour)}`;
+    store.set(id, { id, createdAt: d.toISOString(), mood, areas: [] });
+  }
+}
 const fakeDb = {} as SQLiteDatabase;
 
 export interface Database {
