@@ -2,6 +2,7 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, View } from 'react-native';
 
+import { AppLock } from '../components/AppLock';
 import { Text } from '../components/Text';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { CheckInsProvider } from '../state/checkIns';
@@ -22,22 +23,25 @@ export default function RootLayout() {
           <CheckInsProvider loading={<Loading />}>
             <SafetyPlanProvider loading={<Loading />}>
               <SettingsProvider loading={<Loading />}>
-                <Stack screenOptions={{ headerShown: false }}>
-                  <Stack.Screen name="(tabs)" />
-                  <Stack.Screen
-                    name="check-in"
-                    options={{ presentation: 'fullScreenModal', gestureEnabled: false }}
-                  />
-                  <Stack.Screen name="diary/[id]" />
-                  <Stack.Screen name="foundations" />
-                  <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
-                  <Stack.Screen name="safety-plan" />
-                  <Stack.Screen
-                    name="exercise/[id]"
-                    options={{ presentation: 'fullScreenModal' }}
-                  />
-                  <Stack.Screen name="get-help" options={{ presentation: 'modal' }} />
-                </Stack>
+                <AppLock>
+                  <Stack screenOptions={{ headerShown: false }}>
+                    <Stack.Screen name="(tabs)" />
+                    <Stack.Screen
+                      name="check-in"
+                      options={{ presentation: 'fullScreenModal', gestureEnabled: false }}
+                    />
+                    <Stack.Screen name="diary/[id]" />
+                    <Stack.Screen name="foundations" />
+                    <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
+                    <Stack.Screen name="safety-plan" />
+                    <Stack.Screen
+                      name="exercise/[id]"
+                      options={{ presentation: 'fullScreenModal' }}
+                    />
+                    <Stack.Screen name="get-help" options={{ presentation: 'modal' }} />
+                    <Stack.Screen name="settings" />
+                  </Stack>
+                </AppLock>
               </SettingsProvider>
             </SafetyPlanProvider>
           </CheckInsProvider>

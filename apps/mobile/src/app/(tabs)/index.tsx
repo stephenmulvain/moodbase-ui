@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { LifeBuoy } from 'lucide-react-native';
+import { LifeBuoy, Settings as SettingsIcon } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -67,6 +67,12 @@ export default function Home() {
             size="m"
             accessibilityLabel="Get help"
             onPress={() => router.push('/get-help')}
+          />
+          <IconButton
+            icon={SettingsIcon}
+            size="m"
+            accessibilityLabel="Settings"
+            onPress={() => router.push('/settings')}
           />
         </View>
 

@@ -1,5 +1,6 @@
 export type Reminder = 'morning' | 'lunchtime' | 'evening';
-export type Factor = 'sleep' | 'meds' | 'drinks' | 'exercise' | 'caffeine';
+export type Factor =
+  'sleep' | 'meds' | 'drinks' | 'exercise' | 'meditation' | 'caffeine' | 'marijuana';
 
 /** User settings (spec §5). All optional and changeable later. */
 export interface Settings {
@@ -8,6 +9,8 @@ export interface Settings {
   reminders: Reminder[];
   trackedFactors: Factor[];
   weatherEnabled: boolean;
+  /** Ask for Face ID, fingerprint or the phone passcode when Moodbase opens. */
+  appLock: boolean;
 }
 
 export const defaultSettings = (): Settings => ({
@@ -16,6 +19,7 @@ export const defaultSettings = (): Settings => ({
   reminders: [],
   trackedFactors: ['sleep', 'meds'],
   weatherEnabled: false,
+  appLock: false,
 });
 
 export const reminderTimes: Record<Reminder, { label: string; hour: number; minute: number }> = {
@@ -26,10 +30,12 @@ export const reminderTimes: Record<Reminder, { label: string; hour: number; minu
 
 export const factorLabels: Record<Factor, string> = {
   sleep: 'Sleep',
-  meds: 'Meds',
-  drinks: 'Drinks',
-  exercise: 'Exercise',
+  meds: 'Medications',
+  drinks: 'Alcoholic Drinks',
+  exercise: 'Exercised',
+  meditation: 'Meditated',
   caffeine: 'Caffeine',
+  marijuana: 'Marijuana',
 };
 
 /** Parse stored settings, keeping only known values so old or damaged data still opens. */
@@ -52,6 +58,7 @@ export function parseSettings(json: string | null | undefined): Settings {
         base.trackedFactors,
       ),
       weatherEnabled: raw.weatherEnabled === true,
+      appLock: raw.appLock === true,
     };
   } catch {
     return base;

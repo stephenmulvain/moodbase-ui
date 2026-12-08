@@ -98,3 +98,10 @@ export function saveSettingsJson(_db: SQLiteDatabase, data: string): Promise<voi
   settings = data;
   return Promise.resolve();
 }
+
+export function deleteAllData(): Promise<void> {
+  store.clear();
+  plan = null;
+  settings = null;
+  return Promise.resolve();
+}
