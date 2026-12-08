@@ -97,7 +97,7 @@ export default function Saved() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Take a breath. Box breathing, 2 to 4 minutes"
-              onPress={() => router.push('/breathe')}
+              onPress={() => router.push({ pathname: '/exercise/[id]', params: { id: 'box' } })}
               style={({ pressed }) => [styles.card, hardShadow('m', 1.5, pressed)]}
             >
               <View style={styles.pattern}>
