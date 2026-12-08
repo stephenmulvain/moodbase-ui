@@ -88,10 +88,54 @@ export default function HowDidTodayGo() {
             How did today go?
           </Text>
           <Text variant="bodyM" tone="secondary">
-            Tap Good or Tough for anything that mattered. Leave the rest.
+            A few quick taps. Skip anything you like.
           </Text>
         </View>
 
+        {tracked.length > 0 && (
+          <View style={styles.tracked}>
+            <Text variant="overline" tone="secondary" style={styles.overline}>
+              What you track
+            </Text>
+            {draft.prefilled && !draft.editingId && (
+              <Text variant="caption" tone="secondary">
+                Filled in from earlier today. Change anything that’s different.
+              </Text>
+            )}
+            {tracked.map((factor) => {
+              const Icon = factorIcons[factor];
+              const label = factorLabels[factor];
+              return (
+                <View key={factor} style={[styles.area, styles.areaClosed, styles.factor]}>
+                  <View style={styles.areaLabel} accessible accessibilityRole="header">
+                    <Icon size={22} color={tokens.color.icon.default} strokeWidth={2} />
+                    <Text variant="labelM">{label}</Text>
+                  </View>
+                  <View style={styles.factorChoices}>
+                    {factorOptions[factor].map((option) => (
+                      <PillButton
+                        key={option.value}
+                        label={option.label}
+                        accessibilityLabel={`${label}: ${option.label}`}
+                        selected={draft.factors[factor] === option.value}
+                        onPress={() => setFactor(factor, option.value)}
+                      />
+                    ))}
+                  </View>
+                </View>
+              );
+            })}
+          </View>
+        )}
+
+        <View style={styles.areasHead}>
+          <Text variant="overline" tone="secondary" style={styles.overline}>
+            Your day
+          </Text>
+          <Text variant="caption" tone="secondary">
+            Tap Good or Tough for anything that mattered. Leave the rest.
+          </Text>
+        </View>
         {areas.map((area) => {
           const rating = draft.areas[area.key];
           const isTough = rating?.rating === 'tough';
@@ -147,42 +191,6 @@ export default function HowDidTodayGo() {
             </View>
           );
         })}
-
-        {tracked.length > 0 && (
-          <View style={styles.tracked}>
-            <Text variant="overline" tone="secondary" style={styles.overline}>
-              What you track
-            </Text>
-            {draft.prefilled && !draft.editingId && (
-              <Text variant="caption" tone="secondary">
-                Filled in from earlier today. Change anything that’s different.
-              </Text>
-            )}
-            {tracked.map((factor) => {
-              const Icon = factorIcons[factor];
-              const label = factorLabels[factor];
-              return (
-                <View key={factor} style={[styles.area, styles.areaClosed, styles.factor]}>
-                  <View style={styles.areaLabel} accessible accessibilityRole="header">
-                    <Icon size={22} color={tokens.color.icon.default} strokeWidth={2} />
-                    <Text variant="labelM">{label}</Text>
-                  </View>
-                  <View style={styles.factorChoices}>
-                    {factorOptions[factor].map((option) => (
-                      <PillButton
-                        key={option.value}
-                        label={option.label}
-                        accessibilityLabel={`${label}: ${option.label}`}
-                        selected={draft.factors[factor] === option.value}
-                        onPress={() => setFactor(factor, option.value)}
-                      />
-                    ))}
-                  </View>
-                </View>
-              );
-            })}
-          </View>
-        )}
       </ScrollView>
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + tokens.space[4] }]}>
@@ -246,7 +254,8 @@ const styles = StyleSheet.create({
   },
   areaLabel: { flexDirection: 'row', alignItems: 'center', gap: tokens.space[2], flexShrink: 1 },
   choices: { flexDirection: 'row', gap: tokens.space[2] },
-  tracked: { gap: tokens.space[2], marginTop: tokens.space[2] },
+  tracked: { gap: tokens.space[2] },
+  areasHead: { gap: tokens.space[1], marginTop: tokens.space[2] },
   factor: {
     gap: tokens.space[2],
     paddingHorizontal: tokens.space[4],
