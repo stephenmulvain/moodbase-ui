@@ -79,3 +79,22 @@ export function saveSafetyPlanJson(_db: SQLiteDatabase, data: string): Promise<v
   plan = data;
   return Promise.resolve();
 }
+
+let settings: string | null =
+  typeof window !== 'undefined' && window.location.search.includes('demo')
+    ? JSON.stringify({
+        onboarded: true,
+        name: 'Daniel',
+        reminders: [],
+        trackedFactors: ['sleep', 'meds'],
+      })
+    : null;
+
+export function getSettingsJson(): Promise<string | null> {
+  return Promise.resolve(settings);
+}
+
+export function saveSettingsJson(_db: SQLiteDatabase, data: string): Promise<void> {
+  settings = data;
+  return Promise.resolve();
+}

@@ -7,6 +7,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { CheckInsProvider } from '../state/checkIns';
 import { DatabaseProvider } from '../state/database';
 import { SafetyPlanProvider } from '../state/safetyPlan';
+import { SettingsProvider } from '../state/settings';
 import { useMoodbaseFonts } from '../theme/fonts';
 import { tokens } from '../theme/tokens';
 
@@ -20,18 +21,24 @@ export default function RootLayout() {
         <DatabaseProvider loading={<Loading />} failed={(message) => <Failed message={message} />}>
           <CheckInsProvider loading={<Loading />}>
             <SafetyPlanProvider loading={<Loading />}>
-              <Stack screenOptions={{ headerShown: false }}>
-                <Stack.Screen name="(tabs)" />
-                <Stack.Screen
-                  name="check-in"
-                  options={{ presentation: 'fullScreenModal', gestureEnabled: false }}
-                />
-                <Stack.Screen name="diary/[id]" />
-                <Stack.Screen name="foundations" />
-                <Stack.Screen name="safety-plan" />
-                <Stack.Screen name="exercise/[id]" options={{ presentation: 'fullScreenModal' }} />
-                <Stack.Screen name="get-help" options={{ presentation: 'modal' }} />
-              </Stack>
+              <SettingsProvider loading={<Loading />}>
+                <Stack screenOptions={{ headerShown: false }}>
+                  <Stack.Screen name="(tabs)" />
+                  <Stack.Screen
+                    name="check-in"
+                    options={{ presentation: 'fullScreenModal', gestureEnabled: false }}
+                  />
+                  <Stack.Screen name="diary/[id]" />
+                  <Stack.Screen name="foundations" />
+                  <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
+                  <Stack.Screen name="safety-plan" />
+                  <Stack.Screen
+                    name="exercise/[id]"
+                    options={{ presentation: 'fullScreenModal' }}
+                  />
+                  <Stack.Screen name="get-help" options={{ presentation: 'modal' }} />
+                </Stack>
+              </SettingsProvider>
             </SafetyPlanProvider>
           </CheckInsProvider>
         </DatabaseProvider>

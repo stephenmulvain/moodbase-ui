@@ -22,6 +22,11 @@ const migrations: string[] = [
      data TEXT NOT NULL,
      updated_at TEXT NOT NULL
    );`,
+  // v3: settings (name, reminders, tracked factors), also one JSON document.
+  `CREATE TABLE settings (
+     id INTEGER PRIMARY KEY CHECK (id = 1),
+     data TEXT NOT NULL
+   );`,
 ];
 
 export interface Database {
@@ -104,5 +109,17 @@ export async function saveSafetyPlanJson(
   await db.runAsync(
     'INSERT INTO safety_plan (id, data, updated_at) VALUES (1, ?, ?) ON CONFLICT(id) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at;',
     [data, updatedAt],
+  );
+}
+
+export async function getSettingsJson(db: SQLiteDatabase): Promise<string | null> {
+  const row = await db.getFirstAsync<{ data: string }>('SELECT data FROM settings WHERE id = 1;');
+  return row?.data ?? null;
+}
+
+export async function saveSettingsJson(db: SQLiteDatabase, data: string): Promise<void> {
+  await db.runAsync(
+    'INSERT INTO settings (id, data) VALUES (1, ?) ON CONFLICT(id) DO UPDATE SET data = excluded.data;',
+    [data],
   );
 }
