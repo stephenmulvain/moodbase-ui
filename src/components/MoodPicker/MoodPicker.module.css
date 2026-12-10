@@ -1,8 +1,9 @@
 /*
  * MoodPicker: five tiles backed by real radio inputs. The input is visually hidden
  * but stays focusable; the tile after it shows focus and selection via sibling selectors.
- * Selection uses a thicker border, a 12% mood tint and a bolder label, so it never
- * relies on colour alone.
+ * Matched to Figma › Mood picker: each tile is filled with its mood colour and shows
+ * the ink face. Selection adds an ink outline, a hard shadow and a bolder label, so it
+ * never relies on colour alone.
  */
 
 .picker {
@@ -56,9 +57,9 @@
   height: 100%;
   min-height: 96px;
   padding: var(--mb-space-3) var(--mb-space-1);
-  border: var(--mb-border-width-thin) solid var(--mb-color-border-strong);
+  border: var(--mb-border-width-thick) solid transparent;
   border-radius: var(--mb-radius-lg);
-  background: var(--mb-color-surface-raised);
+  background: var(--_mood);
   color: var(--mb-color-text);
   font-family: var(--mb-font-family-sans);
   font-size: var(--mb-font-size-sm);
@@ -69,7 +70,8 @@
   transition:
     background-color 120ms ease-out,
     border-color 120ms ease-out,
-    box-shadow 120ms ease-out;
+    box-shadow 120ms ease-out,
+    transform 120ms ease-out;
 }
 
 .text {
@@ -77,7 +79,7 @@
 }
 
 .input:not(:checked, :disabled) + .tile:hover {
-  background: color-mix(in srgb, var(--_mood) 6%, var(--mb-color-surface-raised));
+  border-color: var(--mb-color-border-strong);
 }
 
 .input:focus-visible + .tile {
@@ -85,12 +87,14 @@
   outline-offset: 2px;
 }
 
-/* Selected: mood border (doubled via inset shadow), soft mood tint and a bolder label. */
+/* Selected: ink outline, hard shadow, a small lift and the label in the display face. */
 .input:checked + .tile {
-  border-color: var(--_mood);
-  background: color-mix(in srgb, var(--_mood) 12%, var(--mb-color-surface-raised));
-  box-shadow: inset 0 0 0 var(--mb-border-width-thin) var(--_mood);
-  font-weight: var(--mb-font-weight-bold);
+  border-color: var(--mb-color-outline);
+  box-shadow: var(--mb-shadow-md);
+  font-family: var(--mb-font-family-display);
+  font-size: var(--mb-font-size-lg);
+  font-weight: var(--mb-font-weight-regular);
+  transform: translateY(-2px);
 }
 
 .invalid {
@@ -105,6 +109,10 @@
 @media (prefers-reduced-motion: reduce) {
   .tile {
     transition: none;
+  }
+
+  .input:checked + .tile {
+    transform: none;
   }
 }
 

@@ -1,4 +1,4 @@
-/* Storybook canvas only: paint the page with the active brand + theme. */
+/* Storybook canvas only: paint the page like the Moodbase app. */
 html,
 body {
   background: var(--mb-color-surface);

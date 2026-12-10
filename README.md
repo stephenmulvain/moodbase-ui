@@ -28,7 +28,7 @@ The design system is the starting point, not the finished article. It will evolv
 
 **[stephenmulvain.github.io/moodbase-ui](https://stephenmulvain.github.io/moodbase-ui/)**
 
-Use the **Brand** and **Theme** switchers in the toolbar to see every component in Calm and Warm, light and dark. Good places to start:
+Good places to start:
 
 - **Foundations → Colors**: every token, with live WCAG contrast checks
 - **Components → MoodPicker → Example: daily check-in**
@@ -38,46 +38,41 @@ The demo redeploys automatically on every merge to `main`.
 
 ## Design decisions
 
+- **One look, shared with the app.** The design system matches Figma › Moodbase foundations and the Expo app in [`apps/mobile`](apps/mobile): the same mood colours, the five Figma faces, lime for the main action, ink outlines and hard "sticker" shadows, Londrina Solid for headings and Geist for everything else.
 - **Safe, calm and private, in the details.** Hints say "Only you can see this." Errors explain what to do next without blame. A missed day says "No check-in… That's okay." rather than showing a warning.
-- **No alarming reds for low moods.** The mood scale runs cool to warm: lavender, blue, teal, sage, gold. A hard day is acknowledged, never styled as an error. `danger` is a dusty rose kept for genuine errors and destructive actions only.
-- **Supportive words.** The scale is _Struggling, Low, Okay, Good, Great_: "Struggling" rather than "Terrible", so the language acknowledges without judging.
-- **Colour is never the only cue.** Every mood has a face and a word; every error has an icon, text and a spoken "Error:" prefix; selected states also change weight or border.
-- **One mood scale for both brands.** Moods behave like data, so a "Low" day looks the same in Calm and Warm (and in future charts). Light and dark modes get their own shades.
-- **Two brands, one set of components.** Calm (soft blues and greens) and Warm (soft corals and amber), each in light and dark. Components only use semantic tokens, so a new brand or mode needs no component changes.
-- **Primitives first, patterns later.** Components stay generic (a Card knows nothing about moods). Moodbase-specific patterns, illustrations and richer cards will be built on top as the designs mature.
+- **No alarming reds for low moods.** Moods are soft pastel fills with an ink face: Struggling is a gentle pink, never an error red. `danger` is kept for genuine errors and destructive actions only.
+- **Supportive words.** The scale is _Struggling, Low, Neutral, Content, Happy_: "Struggling" rather than "Terrible", so the language acknowledges without judging.
+- **Colour is never the only cue.** Every mood has a face and a word; every error has an icon, text and a spoken "Error:" prefix; selected states also add an outline, a shadow or a bolder label.
+- **Primitives first, patterns later.** Components stay generic (a Card knows nothing about moods). Moodbase-specific patterns are built on top.
 - **Heading level is separate from size.** The outline screen reader users navigate by never has to bend to get a look.
 
-## Tokens and theming
+## Tokens
 
 Tokens live in [`src/tokens`](src/tokens) as JSON in the [W3C Design Tokens (DTCG)](https://www.designtokens.org/) format, in two layers:
 
-| Layer     | Files                          | Examples                                                                     |
-| --------- | ------------------------------ | ---------------------------------------------------------------------------- |
-| Primitive | `primitives/*.json`            | `color.tide.600`, `space.4`, `radius.lg`, `font-size.xl`                     |
-| Semantic  | `semantic/{brand}.{mode}.json` | `surface`, `text-muted`, `accent`, `danger`, `focus-ring`, `mood-1`…`mood-5` |
+| Layer     | Files                    | Examples                                                                                |
+| --------- | ------------------------ | --------------------------------------------------------------------------------------- |
+| Primitive | `primitives/*.json`      | `color.ink`, `color.lime.500`, `space.4`, `radius.xl`, `shadow.md`                      |
+| Semantic  | `semantic/moodbase.json` | `surface`, `text-muted`, `outline`, `action`, `danger`, `focus-ring`, `mood-1`…`mood-5` |
 
-`npm run tokens` turns them into CSS custom properties in [`src/styles/tokens.css`](src/styles/tokens.css), scoped by data attributes:
-
-```html
-<html data-brand="warm" data-theme="dark"></html>
-```
+`npm run tokens` turns them into CSS custom properties in [`src/styles/tokens.css`](src/styles/tokens.css):
 
 ```css
 .card {
   background: var(--mb-color-surface-raised);
-  color: var(--mb-color-text);
-  padding: var(--mb-space-4);
-  border-radius: var(--mb-radius-lg);
+  border: var(--mb-border-width-thick) solid var(--mb-color-outline);
+  box-shadow: var(--mb-shadow-md);
+  border-radius: var(--mb-radius-xl);
 }
 ```
 
-With no attributes set, Calm / light is the default. CI fails if `tokens.css` is out of date with the JSON.
+The mobile app's tokens ([`src/tokens/app/moodbase.json`](src/tokens/app/moodbase.json)) hold the same values and are written to TypeScript for React Native. CI fails if either output is out of date.
 
 ## Accessibility
 
 WCAG 2.1 AA is the minimum, and it's tested rather than assumed.
 
-- **Contrast in CI.** Every semantic colour pairing (4.5:1 text, 3:1 borders, focus rings, icons and mood colours) is checked for every brand and mode in [`tokens.test.ts`](src/tokens/tokens.test.ts). Tinted backgrounds made with `color-mix()` (Alert, Badge, selected moods) are recomputed and checked in [`tinted.test.ts`](src/tokens/tinted.test.ts).
+- **Contrast in CI.** Every semantic colour pairing (4.5:1 text, 3:1 control borders and focus rings, and the ink face on every mood colour) is checked in [`tokens.test.ts`](src/tokens/tokens.test.ts). Tinted backgrounds made with `color-mix()` (Alert, Badge) are recomputed and checked in [`tinted.test.ts`](src/tokens/tinted.test.ts).
 - **Keyboard first.** Visible focus rings everywhere. Native inputs under every custom control, so Tab, Space and arrow keys behave as expected. Calendar follows the WAI-ARIA date picker grid pattern.
 - **Screen readers.** Visible labels on every field; hints and errors linked with `aria-describedby`; errors and new alerts announced politely; each calendar day has a full spoken date, including its mood.
 - **Comfortable reading.** `rem`-based type that respects browser font size, and 16px minimum in inputs so mobile browsers don't zoom.

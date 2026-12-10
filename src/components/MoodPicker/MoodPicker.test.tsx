@@ -17,7 +17,7 @@ describe('MoodPicker', () => {
       '4',
       '5',
     ]);
-    for (const name of ['Struggling', 'Low', 'Okay', 'Good', 'Great']) {
+    for (const name of ['Struggling', 'Low', 'Neutral', 'Content', 'Happy']) {
       expect(screen.getByRole('radio', { name })).toBeInTheDocument();
     }
   });
@@ -27,8 +27,8 @@ describe('MoodPicker', () => {
     const onChange = vi.fn();
     render(<MoodPicker onChange={onChange} />);
 
-    await user.click(screen.getByText('Good'));
-    expect(screen.getByRole('radio', { name: 'Good' })).toBeChecked();
+    await user.click(screen.getByText('Content'));
+    expect(screen.getByRole('radio', { name: 'Content' })).toBeChecked();
     expect(onChange).toHaveBeenCalledWith(4, expect.anything());
   });
 
@@ -37,9 +37,9 @@ describe('MoodPicker', () => {
     render(<MoodPicker defaultValue={3} />);
 
     await user.tab();
-    expect(screen.getByRole('radio', { name: 'Okay' })).toHaveFocus();
+    expect(screen.getByRole('radio', { name: 'Neutral' })).toHaveFocus();
     await user.keyboard('{ArrowRight}');
-    expect(screen.getByRole('radio', { name: 'Good' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Content' })).toBeChecked();
     await user.keyboard('{ArrowLeft}{ArrowLeft}');
     expect(screen.getByRole('radio', { name: 'Low' })).toBeChecked();
   });
@@ -79,7 +79,7 @@ describe('MoodPicker', () => {
     render(<MoodPicker label="How was your morning?" labels={{ 1: 'Rough', 5: 'Wonderful' }} />);
     expect(screen.getByRole('radiogroup', { name: 'How was your morning?' })).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: 'Rough' })).toBeInTheDocument();
-    expect(screen.getByRole('radio', { name: 'Okay' })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'Neutral' })).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: 'Wonderful' })).toBeInTheDocument();
   });
 
@@ -108,7 +108,7 @@ describe('MoodIcon', () => {
   });
 
   it('becomes a named image when given a title', () => {
-    render(<MoodIcon level={5} title="Mood: Great" />);
-    expect(screen.getByRole('img', { name: 'Mood: Great' })).toHaveAttribute('data-mood', '5');
+    render(<MoodIcon level={5} title="Mood: Happy" />);
+    expect(screen.getByRole('img', { name: 'Mood: Happy' })).toHaveAttribute('data-mood', '5');
   });
 });

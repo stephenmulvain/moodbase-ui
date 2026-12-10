@@ -88,6 +88,10 @@
   background: var(--mb-color-accent);
 }
 
+.checkbox {
+  border-radius: 6px;
+}
+
 .checkbox:checked::before {
   transform: scale(1);
 }
@@ -117,22 +121,26 @@
 
 /* Switch: a 40 x 24 track with a sliding thumb. */
 .switch-choice {
-  --_control: 40px;
+  --_control: 48px;
 }
 
+/* Figma › Switch: white track when off, lime when on; a white knob with an ink edge. */
 .switch {
-  width: 40px;
-  height: 24px;
+  width: 48px;
+  height: 28px;
   padding: 2px;
+  border: var(--mb-border-width-thin) solid var(--mb-color-outline);
   border-radius: var(--mb-radius-full);
   place-content: center start;
 }
 
 .switch::before {
-  width: 16px;
-  height: 16px;
+  width: 22px;
+  height: 22px;
+  box-sizing: border-box;
+  border: var(--mb-border-width-thin) solid var(--mb-color-outline);
   border-radius: var(--mb-radius-full);
-  background: var(--mb-color-border-strong);
+  background: var(--mb-color-surface-raised);
   content: '';
   transition:
     transform 160ms ease-out,
@@ -140,13 +148,13 @@
 }
 
 .switch:checked {
-  border-color: var(--mb-color-accent);
-  background: var(--mb-color-accent);
+  border-color: var(--mb-color-outline);
+  background: var(--mb-color-action);
 }
 
 .switch:checked::before {
-  background: var(--mb-color-on-accent);
-  transform: translateX(16px);
+  background: var(--mb-color-surface-raised);
+  transform: translateX(20px);
 }
 
 /* Switch rows: vertically centre the label against the taller track. */

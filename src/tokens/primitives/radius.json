@@ -1,17 +1,36 @@
 {
   "radius": {
     "$type": "dimension",
-    "$description": "Generous, soft corners suit the calm tone.",
-    "none": { "$value": "0px" },
-    "sm": { "$value": "4px" },
-    "md": { "$value": "8px" },
-    "lg": { "$value": "12px" },
-    "xl": { "$value": "20px" },
-    "full": { "$value": "9999px" }
+    "$description": "Rounded, friendly corners, matched to Figma.",
+    "none": {
+      "$value": "0px"
+    },
+    "sm": {
+      "$value": "12px"
+    },
+    "md": {
+      "$value": "16px"
+    },
+    "lg": {
+      "$value": "20px"
+    },
+    "xl": {
+      "$value": "24px"
+    },
+    "2xl": {
+      "$value": "36px"
+    },
+    "full": {
+      "$value": "9999px"
+    }
   },
   "border-width": {
     "$type": "dimension",
-    "thin": { "$value": "1px" },
-    "thick": { "$value": "2px" }
+    "thin": {
+      "$value": "1.5px"
+    },
+    "thick": {
+      "$value": "2px"
+    }
   }
 }

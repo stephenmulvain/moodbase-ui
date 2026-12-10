@@ -82,7 +82,7 @@ export const MoodScale: Story = {
     docs: {
       description: {
         story:
-          'Shared by both brands so a mood always looks the same, including in future charts. Light and dark modes use their own shades. Every mood colour is tested at 3:1 or more against both surfaces and its selected tint.',
+          'The Moodbase scale from Figma, shared with the mobile app: soft pastel fills with an ink face, so a hard day never looks like an error. The ink face and word are tested at 4.5:1 or more on every mood colour.',
       },
     },
   },

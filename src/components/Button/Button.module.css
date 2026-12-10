@@ -1,8 +1,8 @@
 /*
  * Button styles use only --mb-* tokens.
  * Each variant/size sets private --_ custom properties; .button consumes them.
- * Hover and pressed colors are mixed toward --mb-color-text, so they darken in
- * light mode and lighten in dark mode without needing extra tokens.
+ * The Moodbase look: ink outline and a hard ink shadow that presses in on tap,
+ * matched to Figma › Buttons & controls.
  */
 
 .button {
@@ -11,6 +11,7 @@
   --_bg-active: transparent;
   --_fg: var(--mb-color-text);
   --_border: transparent;
+  --_shadow: none;
 
   position: relative;
   display: inline-flex;
@@ -18,13 +19,14 @@
   justify-content: center;
   min-height: var(--_height);
   padding-inline: var(--_padding);
-  border: var(--mb-border-width-thin) solid var(--_border);
+  border: var(--mb-border-width-thick) solid var(--_border);
   border-radius: var(--mb-radius-md);
   background: var(--_bg);
+  box-shadow: var(--_shadow);
   color: var(--_fg);
-  font-family: var(--mb-font-family-sans);
+  font-family: var(--_font, var(--mb-font-family-sans));
   font-size: var(--_font-size);
-  font-weight: var(--mb-font-weight-semibold);
+  font-weight: var(--_weight, var(--mb-font-weight-semibold));
   line-height: var(--mb-line-height-tight);
   white-space: nowrap;
   cursor: pointer;
@@ -32,7 +34,9 @@
   -webkit-tap-highlight-color: transparent;
   transition:
     background-color 120ms ease-out,
-    border-color 120ms ease-out;
+    border-color 120ms ease-out,
+    box-shadow 80ms ease-out,
+    transform 80ms ease-out;
 }
 
 .button:hover:not(:disabled, [aria-disabled='true']) {
@@ -41,6 +45,12 @@
 
 .button:active:not(:disabled, [aria-disabled='true']) {
   background: var(--_bg-active);
+}
+
+/* Pressed: the button sinks into its shadow. */
+.button:not(.ghost):active:not(:disabled, [aria-disabled='true']) {
+  box-shadow: none;
+  transform: translateY(2px);
 }
 
 .button:focus-visible {
@@ -56,53 +66,65 @@
 /* Variants */
 
 .primary {
-  --_bg: var(--mb-color-accent);
-  --_bg-hover: color-mix(in srgb, var(--mb-color-accent) 86%, var(--mb-color-text));
-  --_bg-active: color-mix(in srgb, var(--mb-color-accent) 76%, var(--mb-color-text));
-  --_fg: var(--mb-color-on-accent);
+  --_bg: var(--mb-color-action);
+  --_bg-hover: color-mix(in srgb, var(--mb-color-action) 90%, var(--mb-color-text));
+  --_bg-active: var(--_bg-hover);
+  --_fg: var(--mb-color-on-action);
+  --_border: var(--mb-color-outline);
+  --_shadow: var(--mb-shadow-lg);
+  --_font: var(--mb-font-family-display);
+  --_weight: var(--mb-font-weight-regular);
 }
 
 .secondary {
   --_bg: var(--mb-color-surface-raised);
-  --_bg-hover: color-mix(in srgb, var(--mb-color-surface-raised) 93%, var(--mb-color-text));
-  --_bg-active: color-mix(in srgb, var(--mb-color-surface-raised) 87%, var(--mb-color-text));
+  --_bg-hover: color-mix(in srgb, var(--mb-color-surface-raised) 94%, var(--mb-color-text));
+  --_bg-active: var(--_bg-hover);
   --_fg: var(--mb-color-text);
-  --_border: var(--mb-color-border-strong);
+  --_border: var(--mb-color-outline);
+  --_shadow: var(--mb-shadow-md);
+  --_font: var(--mb-font-family-display);
+  --_weight: var(--mb-font-weight-regular);
 }
 
 .ghost {
-  --_bg-hover: color-mix(in srgb, var(--mb-color-accent) 10%, transparent);
-  --_bg-active: color-mix(in srgb, var(--mb-color-accent) 18%, transparent);
-  --_fg: var(--mb-color-accent);
+  --_bg-hover: color-mix(in srgb, var(--mb-color-text) 8%, transparent);
+  --_bg-active: color-mix(in srgb, var(--mb-color-text) 14%, transparent);
+  --_fg: var(--mb-color-text);
+
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .danger {
   --_bg: var(--mb-color-danger);
-  --_bg-hover: color-mix(in srgb, var(--mb-color-danger) 86%, var(--mb-color-text));
-  --_bg-active: color-mix(in srgb, var(--mb-color-danger) 76%, var(--mb-color-text));
+  --_bg-hover: color-mix(in srgb, var(--mb-color-danger) 88%, var(--mb-color-text));
+  --_bg-active: var(--_bg-hover);
   --_fg: var(--mb-color-on-accent);
+  --_border: var(--mb-color-outline);
+  --_shadow: var(--mb-shadow-md);
 }
 
-/* Sizes: 32 / 40 / 48px tall, all above the WCAG 2.2 24px minimum target size. */
+/* Sizes: 36 / 44 / 52px tall. 44px matches the app's touch target. */
 
 .sm {
-  --_height: var(--mb-space-8);
+  --_height: 36px;
   --_padding: var(--mb-space-3);
-  --_font-size: var(--mb-font-size-sm);
+  --_font-size: var(--mb-font-size-md);
   --_gap: var(--mb-space-1);
 }
 
 .md {
-  --_height: var(--mb-space-10);
-  --_padding: var(--mb-space-4);
-  --_font-size: var(--mb-font-size-md);
+  --_height: 44px;
+  --_padding: var(--mb-space-5);
+  --_font-size: var(--mb-font-size-lg);
   --_gap: var(--mb-space-2);
 }
 
 .lg {
-  --_height: var(--mb-space-12);
+  --_height: 52px;
   --_padding: var(--mb-space-6);
-  --_font-size: var(--mb-font-size-lg);
+  --_font-size: var(--mb-font-size-xl);
   --_gap: var(--mb-space-2);
 }
 
@@ -160,6 +182,10 @@
 @media (prefers-reduced-motion: reduce) {
   .button {
     transition: none;
+  }
+
+  .button:not(.ghost):active:not(:disabled, [aria-disabled='true']) {
+    transform: none;
   }
 
   /* Keep a slow spin: the motion is the only cue that work is happening. */

@@ -145,7 +145,7 @@ describe('Calendar', () => {
 
   it('includes the mood in a day’s accessible name and shows its icon', () => {
     renderCalendar({ moods: { '2026-11-18': 4, '2026-11-17': 1 } });
-    expect(day('18 November 2026, mood: Good')).toBeInTheDocument();
+    expect(day('18 November 2026, mood: Content')).toBeInTheDocument();
     expect(day('17 November 2026, mood: Struggling')).toBeInTheDocument();
     expect(day('18 November 2026').querySelector('svg[data-mood="4"]')).toBeInTheDocument();
   });

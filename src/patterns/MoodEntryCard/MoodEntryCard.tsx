@@ -24,7 +24,7 @@ export interface MoodEntryCardProps extends Omit<CardProps, 'as' | 'children'> {
   noteLines?: number;
   /** BCP 47 locale for the date, e.g. 'en-GB'. Defaults to the browser's. */
   locale?: string;
-  /** Override mood names (Struggling, Low, Okay, Good, Great). */
+  /** Override mood names (Struggling, Low, Neutral, Content, Happy). */
   moodLabels?: Partial<Record<MoodLevel, string>>;
 }
 

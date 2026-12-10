@@ -277,7 +277,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Design record: three layout directions compared before building the pattern. **A. Stacked was chosen** and became the Mood entry card. Each shows a typical day, a hard day with a long note, and a quick check-in. Switch Brand and Theme in the toolbar to compare them in every mode.',
+          'Design record: three layout directions compared before building the pattern. **A. Stacked was chosen** and became the Mood entry card. Each shows a typical day, a hard day with a long note, and a quick check-in.',
       },
     },
   },

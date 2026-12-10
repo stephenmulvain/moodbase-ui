@@ -273,7 +273,7 @@ export function Calendar({
                       }}
                     >
                       <span className={styles.number}>{date.getDate()}</span>
-                      {mood && <MoodIcon level={mood} size={16} />}
+                      {mood && <MoodIcon level={mood} size={22} />}
                     </button>
                   </td>
                 );

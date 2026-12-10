@@ -1,133 +1,100 @@
 {
   "color": {
     "$type": "color",
-    "$description": "Raw color scales. Never use these directly in components; use semantic tokens.",
-    "white": { "$value": "#FFFFFF" },
-    "slate": {
-      "$description": "Cool neutral for the Calm brand.",
-      "50": { "$value": "#F6F8FA" },
-      "100": { "$value": "#EDF1F5" },
-      "200": { "$value": "#DCE3EA" },
-      "300": { "$value": "#C2CCD6" },
-      "400": { "$value": "#94A2B1" },
-      "500": { "$value": "#697788" },
-      "600": { "$value": "#515D6B" },
-      "700": { "$value": "#404A56" },
-      "800": { "$value": "#2E3640" },
-      "900": { "$value": "#1E242B" },
-      "950": { "$value": "#13181E" }
+    "$description": "Raw palette, matched to Figma › Moodbase foundations. Components never use these directly.",
+    "white": {
+      "$value": "#FFFFFF"
     },
-    "sand": {
-      "$description": "Warm neutral for the Warm brand.",
-      "50": { "$value": "#FAF8F5" },
-      "100": { "$value": "#F4EFEA" },
-      "200": { "$value": "#E7E0D8" },
-      "300": { "$value": "#D2C8BD" },
-      "400": { "$value": "#A89B8E" },
-      "500": { "$value": "#7E7265" },
-      "600": { "$value": "#63594E" },
-      "700": { "$value": "#4F473F" },
-      "800": { "$value": "#39332D" },
-      "900": { "$value": "#26221E" },
-      "950": { "$value": "#191613" }
+    "ink": {
+      "$value": "#171717",
+      "$description": "Text, outlines and hard shadows."
     },
-    "tide": {
-      "$description": "Soft blue. Calm brand accent.",
-      "50": { "$value": "#EFF5FB" },
-      "100": { "$value": "#DBE9F5" },
-      "200": { "$value": "#BAD4EA" },
-      "300": { "$value": "#8EB8DA" },
-      "400": { "$value": "#6199C6" },
-      "500": { "$value": "#3F7DAF" },
-      "600": { "$value": "#2F6593" },
-      "700": { "$value": "#285277" },
-      "800": { "$value": "#234461" },
-      "900": { "$value": "#1E3850" },
-      "950": { "$value": "#132536" }
+    "neutral": {
+      "100": {
+        "$value": "#F5F5F5"
+      },
+      "300": {
+        "$value": "#D4D4D4"
+      },
+      "400": {
+        "$value": "#A3A3A3"
+      },
+      "500": {
+        "$value": "#8F8F8F"
+      },
+      "600": {
+        "$value": "#737373"
+      },
+      "650": {
+        "$value": "#525252"
+      },
+      "700": {
+        "$value": "#404040"
+      }
     },
-    "sage": {
-      "$description": "Soft green. Calm brand secondary and shared success hue.",
-      "50": { "$value": "#F0F7F2" },
-      "100": { "$value": "#DCEDE1" },
-      "200": { "$value": "#BBDBC6" },
-      "300": { "$value": "#90C2A3" },
-      "400": { "$value": "#65A47E" },
-      "500": { "$value": "#468862" },
-      "600": { "$value": "#366E4E" },
-      "700": { "$value": "#2D5840" },
-      "800": { "$value": "#274836" },
-      "900": { "$value": "#203B2D" },
-      "950": { "$value": "#12231A" }
+    "sky": {
+      "25": {
+        "$value": "#F4FBFD"
+      },
+      "50": {
+        "$value": "#EFFCFF"
+      }
     },
-    "lavender": {
-      "$description": "Soft violet. Mood scale: the gentlest colour, used for the lowest mood.",
-      "50": { "$value": "#F5F3FB" },
-      "100": { "$value": "#EAE6F7" },
-      "200": { "$value": "#D5CDEF" },
-      "300": { "$value": "#B7AAE3" },
-      "400": { "$value": "#9686D3" },
-      "500": { "$value": "#7A68C0" },
-      "600": { "$value": "#6352A4" },
-      "700": { "$value": "#514385" },
-      "800": { "$value": "#43386B" },
-      "900": { "$value": "#383058" },
-      "950": { "$value": "#221C37" }
+    "pink": {
+      "100": {
+        "$value": "#FFD6D6",
+        "$description": "Struggling"
+      }
     },
-    "teal": {
-      "$description": "Soft blue-green. Mood scale midpoint.",
-      "50": { "$value": "#EFF8F7" },
-      "100": { "$value": "#D8EFEC" },
-      "200": { "$value": "#B3DEDA" },
-      "300": { "$value": "#82C6C0" },
-      "400": { "$value": "#55A9A3" },
-      "500": { "$value": "#3B8D88" },
-      "600": { "$value": "#2E726E" },
-      "700": { "$value": "#285C59" },
-      "800": { "$value": "#234B49" },
-      "900": { "$value": "#1F3E3C" },
-      "950": { "$value": "#112524" }
+    "butter": {
+      "100": {
+        "$value": "#FFF0AD",
+        "$description": "Low"
+      }
     },
-    "coral": {
-      "$description": "Soft coral. Warm brand accent.",
-      "50": { "$value": "#FDF4F1" },
-      "100": { "$value": "#FBE6DF" },
-      "200": { "$value": "#F6CCBE" },
-      "300": { "$value": "#EFAA95" },
-      "400": { "$value": "#E5836A" },
-      "500": { "$value": "#CF634A" },
-      "600": { "$value": "#AD4D37" },
-      "700": { "$value": "#8C402E" },
-      "800": { "$value": "#723629" },
-      "900": { "$value": "#5D2F24" },
-      "950": { "$value": "#341712" }
+    "ice": {
+      "100": {
+        "$value": "#DBF7FF",
+        "$description": "Neutral"
+      }
+    },
+    "aqua": {
+      "200": {
+        "$value": "#97FDFF",
+        "$description": "Content"
+      }
+    },
+    "leaf": {
+      "200": {
+        "$value": "#B7FF7C",
+        "$description": "Happy"
+      }
+    },
+    "lime": {
+      "500": {
+        "$value": "#6CEF00",
+        "$description": "Main action fill."
+      }
+    },
+    "red": {
+      "700": {
+        "$value": "#B42318"
+      }
+    },
+    "green": {
+      "700": {
+        "$value": "#2D6A04"
+      }
     },
     "amber": {
-      "$description": "Soft amber. Warm brand secondary and shared warning hue.",
-      "50": { "$value": "#FDF8EE" },
-      "100": { "$value": "#FAEDD2" },
-      "200": { "$value": "#F4D9A2" },
-      "300": { "$value": "#EDBF6A" },
-      "400": { "$value": "#E4A43F" },
-      "500": { "$value": "#C98829" },
-      "600": { "$value": "#A36A1F" },
-      "700": { "$value": "#82531D" },
-      "800": { "$value": "#69441C" },
-      "900": { "$value": "#57391A" },
-      "950": { "$value": "#301E0B" }
+      "800": {
+        "$value": "#8A4B00"
+      }
     },
-    "rose": {
-      "$description": "Dusty rose for errors and destructive actions. Deliberately not an alarming red.",
-      "50": { "$value": "#FCF3F4" },
-      "100": { "$value": "#F8E3E6" },
-      "200": { "$value": "#F1C6CD" },
-      "300": { "$value": "#E6A1AD" },
-      "400": { "$value": "#D47586" },
-      "500": { "$value": "#BC5468" },
-      "600": { "$value": "#9E4155" },
-      "700": { "$value": "#813547" },
-      "800": { "$value": "#6A2E3D" },
-      "900": { "$value": "#582935" },
-      "950": { "$value": "#33141C" }
+    "blue": {
+      "600": {
+        "$value": "#1D63D8"
+      }
     }
   }
 }

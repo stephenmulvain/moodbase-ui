@@ -1,5 +1,6 @@
 /*
- * Card: a calm surface for grouping related content.
+ * Card: a white surface for grouping related content. Outlined is quiet;
+ * elevated has the Moodbase ink outline and hard shadow.
  * Uses only --mb-* tokens. Content inside sets its own type and spacing.
  */
 
@@ -7,7 +8,7 @@
   box-sizing: border-box;
   min-width: 0;
   border: var(--mb-border-width-thin) solid var(--mb-color-border);
-  border-radius: var(--mb-radius-lg);
+  border-radius: var(--mb-radius-xl);
   background: var(--mb-color-surface-raised);
   color: var(--mb-color-text);
 }
@@ -21,8 +22,8 @@ li.card {
   box-shadow: none;
 }
 
-/* Shadows fade into dark backgrounds, so the subtle border carries the edge there. */
 .elevated {
+  border: var(--mb-border-width-thick) solid var(--mb-color-outline);
   box-shadow: var(--mb-shadow-md);
 }
 

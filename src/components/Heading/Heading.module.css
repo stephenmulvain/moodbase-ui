@@ -2,8 +2,8 @@
 .heading {
   margin: 0;
   color: var(--mb-color-text);
-  font-family: var(--mb-font-family-sans);
-  font-weight: var(--mb-font-weight-semibold);
+  font-family: var(--mb-font-family-display);
+  font-weight: var(--mb-font-weight-regular);
   text-wrap: balance;
 }
 

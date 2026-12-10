@@ -5,23 +5,15 @@
 import type { ReactNode } from 'react';
 import {
   getReference,
-  getSemanticTokens,
   primitiveTokens,
-  resolveTheme,
+  resolveSemantic,
   resolveTokenValue,
-  type Brand,
-  type Theme,
+  semanticTokens,
   type Token,
 } from '../tokens';
 import { contrastRatio, contrastRequirements } from '../tokens/contrast';
 import styles from './foundations.module.css';
 
-interface ThemeProps {
-  brand: Brand;
-  theme: Theme;
-}
-
-const brandLabel: Record<Brand, string> = { calm: 'Calm', warm: 'Warm' };
 const byGroup = (group: string): Token[] => primitiveTokens.filter((t) => t.path[0] === group);
 const raw = (token: Token): string => String(resolveTokenValue(token));
 const remToPx = (value: string): string =>
@@ -73,14 +65,14 @@ function colorScales(): [string, Token[]][] {
   return [...scales];
 }
 
-export function ColorsPage({ brand, theme }: ThemeProps) {
-  const semantic = getSemanticTokens(brand, theme);
-  const resolved = resolveTheme(brand, theme);
+export function ColorsPage() {
+  const semantic = semanticTokens;
+  const resolved = resolveSemantic();
 
   return (
     <Page
       title="Color"
-      intro={`Semantic colors for ${brandLabel[brand]} in ${theme} mode. Components only use these; switch Brand and Theme in the toolbar to see them change.`}
+      intro="Semantic colors, matched to Figma › Moodbase foundations. Components only use these."
     >
       <Section title="Semantic tokens">
         <div className={styles.tableWrap}>
@@ -179,7 +171,7 @@ export function ColorsPage({ brand, theme }: ThemeProps) {
 
       <Section
         title="Primitive scales"
-        intro="Raw palette shared by both brands. Semantic tokens pick from these."
+        intro="The raw Moodbase palette. Semantic tokens pick from these."
       >
         <div className={styles.scales}>
           {colorScales().map(([scale, tokens]) => (

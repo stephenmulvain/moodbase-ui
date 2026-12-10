@@ -33,7 +33,7 @@ export interface MoodPickerProps extends Omit<
   hint?: ReactNode;
   error?: ReactNode;
   required?: boolean;
-  /** Override any of the default labels (Struggling, Low, Okay, Good, Great). */
+  /** Override any of the default labels (Struggling, Low, Neutral, Content, Happy). */
   labels?: Partial<Record<MoodLevel, string>>;
 }
 
@@ -104,7 +104,7 @@ export function MoodPicker({
               className={styles.input}
             />
             <span className={[styles.tile, hasError && styles.invalid].filter(Boolean).join(' ')}>
-              <MoodIcon level={level} size={40} />
+              <MoodIcon level={level} size={44} variant="plain" />
               <span className={styles.text}>{labels?.[level] ?? defaultMoodLabels[level]}</span>
             </span>
           </label>

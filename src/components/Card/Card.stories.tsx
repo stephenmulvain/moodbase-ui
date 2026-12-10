@@ -67,14 +67,12 @@ export const EdgeToEdgeMedia: Story = {
   render: (args) => (
     <div style={narrow}>
       <Card {...args}>
-        {/* Placeholder for future illustrations: a soft gradient from the brand tokens. */}
+        {/* Placeholder for future illustrations: a soft wash of two mood colours. */}
         <div
           aria-hidden="true"
           style={{
             height: 120,
-            background:
-              'linear-gradient(135deg, var(--mb-color-accent), var(--mb-color-surface-raised))',
-            opacity: 0.6,
+            background: 'linear-gradient(135deg, var(--mb-color-mood-4), var(--mb-color-mood-5))',
           }}
         />
         <div style={{ padding: 'var(--mb-space-6)' }}>

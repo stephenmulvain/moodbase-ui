@@ -5,13 +5,13 @@
  */
 
 .alert {
-  --_tone: var(--mb-color-accent);
+  --_tone: var(--mb-color-text-muted);
 
   display: flex;
   gap: var(--mb-space-3);
   align-items: flex-start;
   padding: var(--mb-space-4);
-  border: var(--mb-border-width-thin) solid color-mix(in srgb, var(--_tone) 35%, transparent);
+  border: var(--mb-border-width-thin) solid var(--mb-color-outline);
   border-radius: var(--mb-radius-lg);
   background: color-mix(in srgb, var(--_tone) 10%, var(--mb-color-surface-raised));
   color: var(--mb-color-text);
@@ -21,7 +21,7 @@
 }
 
 .info {
-  --_tone: var(--mb-color-accent);
+  --_tone: var(--mb-color-text-muted);
 }
 
 .success {
