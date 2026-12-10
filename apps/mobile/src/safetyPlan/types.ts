@@ -20,7 +20,20 @@ export type StepKey = TextStepKey | ContactStepKey;
 
 export const LIFELINE: PlanContact = { name: '988 Lifeline', phone: '988' };
 
-/** A new plan. The 988 Lifeline is added for the user to start (spec §6.7). */
+/** True for the 988 Lifeline entry. */
+export const isLifeline = (c: PlanContact): boolean =>
+  c.phone.replace(/\D/g, '') === LIFELINE.phone;
+
+/**
+ * The 988 Lifeline is always on the plan and can't be removed (spec §6.7): this puts it
+ * first and drops any duplicate.
+ */
+export const withLifeline = (professionals: readonly PlanContact[]): PlanContact[] => [
+  { ...LIFELINE },
+  ...professionals.filter((c) => !isLifeline(c)),
+];
+
+/** A new plan. The 988 Lifeline is always on it (spec §6.7). */
 export const emptyPlan = (): SafetyPlan => ({
   updatedAt: null,
   warningSigns: [],

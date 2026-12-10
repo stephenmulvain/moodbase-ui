@@ -1,4 +1,4 @@
-import type { PlanContact, SafetyPlan, StepKey } from './types';
+import { withLifeline, type PlanContact, type SafetyPlan, type StepKey } from './types.ts';
 
 const contactLine = (c: PlanContact) => (c.phone ? `${c.name}: ${c.phone}` : c.name);
 
@@ -71,9 +71,10 @@ export function parsePlan(json: string | null | undefined, fallback: SafetyPlan)
       copingStrategies: strings(raw.copingStrategies),
       distractions: strings(raw.distractions),
       peopleToAsk: contacts(raw.peopleToAsk),
-      professionals: Array.isArray(raw.professionals)
-        ? contacts(raw.professionals)
-        : fallback.professionals,
+      // 988 is always on the plan, even if an older saved plan had it removed.
+      professionals: withLifeline(
+        Array.isArray(raw.professionals) ? contacts(raw.professionals) : fallback.professionals,
+      ),
       makingSafer: strings(raw.makingSafer),
     };
   } catch {

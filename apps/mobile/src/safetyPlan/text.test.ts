@@ -55,3 +55,25 @@ describe('safety plan text', () => {
     assert.deepEqual(parsed.professionals, emptyPlan().professionals);
   });
 });
+
+describe('988 Lifeline', () => {
+  it('is always first on the plan and never duplicated', () => {
+    const saved = JSON.stringify({
+      professionals: [
+        { name: 'Dr. Rivera', phone: '555-0199' },
+        { name: '988', phone: '988' },
+      ],
+    });
+    assert.deepEqual(
+      parsePlan(saved, emptyPlan()).professionals.map((c) => c.name),
+      ['988 Lifeline', 'Dr. Rivera'],
+    );
+  });
+
+  it('comes back if an older plan removed it', () => {
+    const saved = JSON.stringify({ professionals: [] });
+    assert.deepEqual(parsePlan(saved, emptyPlan()).professionals, [
+      { name: '988 Lifeline', phone: '988' },
+    ]);
+  });
+});
