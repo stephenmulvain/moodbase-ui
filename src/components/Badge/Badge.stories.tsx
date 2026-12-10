@@ -33,7 +33,7 @@ export const AllTones: Story = {
   parameters: {
     docs: {
       description: {
-        story: 'Every tone is AA-tested on its own tint in all brands and modes.',
+        story: 'Every tone is AA-tested on its own tint.',
       },
     },
   },

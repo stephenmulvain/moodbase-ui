@@ -3,15 +3,15 @@ export const moodLevels = [1, 2, 3, 4, 5] as const;
 export type MoodLevel = (typeof moodLevels)[number];
 
 /**
- * Supportive default labels. "Struggling" rather than "Terrible": the words should
+ * The Moodbase scale, matched to the app and Figma. Supportive default labels. "Struggling" rather than "Terrible": the words should
  * acknowledge a hard day without judging it.
  */
 export const defaultMoodLabels: Record<MoodLevel, string> = {
   1: 'Struggling',
   2: 'Low',
-  3: 'Okay',
-  4: 'Good',
-  5: 'Great',
+  3: 'Neutral',
+  4: 'Content',
+  5: 'Happy',
 };
 
 /** CSS custom property holding the colour for a mood level, e.g. `var(--mb-color-mood-1)`. */

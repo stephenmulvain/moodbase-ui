@@ -14,7 +14,7 @@ describe('testing setup', () => {
   it('finds elements by accessible name and moves focus with the keyboard', async () => {
     const user = userEvent.setup();
     render(
-      <main data-brand="calm" data-theme="light">
+      <main>
         <label htmlFor="note">Today&apos;s note</label>
         <input id="note" />
         <button type="button">Log mood</button>

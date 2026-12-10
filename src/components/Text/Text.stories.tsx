@@ -64,7 +64,7 @@ export const Tones: Story = {
     docs: {
       description: {
         story:
-          'Every tone passes WCAG AA on both surfaces in all brands and modes. Tone supports the words; it never replaces them.',
+          'Every tone passes WCAG AA on both surfaces. Tone supports the words; it never replaces them.',
       },
     },
   },

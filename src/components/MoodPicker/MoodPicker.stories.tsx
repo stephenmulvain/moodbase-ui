@@ -19,7 +19,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'The signature Moodbase control. Five moods on a cool-to-warm scale with no alarming reds: a hard day is acknowledged, never styled as an error. Each mood has a face and a word, so colour is never the only cue.',
+          'The signature Moodbase control, matched to Figma and the app. Five moods from Struggling to Happy, each a soft pastel tile with an ink face: a hard day is acknowledged, never styled as an error. Each mood has a face and a word, so colour is never the only cue.',
       },
     },
   },
@@ -82,7 +82,7 @@ export const MoodScale: Story = {
     docs: {
       description: {
         story:
-          'Shared by both brands so a mood always looks the same, including in future charts. Light and dark modes use their own shades. Every mood colour is tested at 3:1 or more against both surfaces and its selected tint.',
+          'The Moodbase scale from Figma, shared with the mobile app: soft pastel fills with an ink face, so a hard day never looks like an error. The ink face and word are tested at 4.5:1 or more on every mood colour.',
       },
     },
   },

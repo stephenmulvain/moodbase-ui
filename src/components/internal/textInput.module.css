@@ -5,19 +5,19 @@
  */
 
 .sm {
-  --_height: var(--mb-space-8);
-  --_padding: var(--mb-space-2);
-  --_font-size: var(--mb-font-size-md);
-}
-
-.md {
-  --_height: var(--mb-space-10);
+  --_height: 36px;
   --_padding: var(--mb-space-3);
   --_font-size: var(--mb-font-size-md);
 }
 
+.md {
+  --_height: 48px;
+  --_padding: var(--mb-space-4);
+  --_font-size: var(--mb-font-size-md);
+}
+
 .lg {
-  --_height: var(--mb-space-12);
+  --_height: 56px;
   --_padding: var(--mb-space-4);
   --_font-size: var(--mb-font-size-lg);
 }
@@ -29,7 +29,7 @@
   margin: var(--mb-space-1) 0 0;
   padding: 0 var(--_padding, var(--mb-space-3));
   border: var(--mb-border-width-thin) solid var(--mb-color-border-strong);
-  border-radius: var(--mb-radius-md);
+  border-radius: var(--mb-radius-sm);
   background: var(--mb-color-surface-raised);
   color: var(--mb-color-text);
   font: inherit;
@@ -41,7 +41,7 @@
 }
 
 .input::placeholder {
-  color: var(--mb-color-text-muted);
+  color: var(--mb-color-text-placeholder);
   opacity: 1;
 }
 
@@ -50,14 +50,16 @@
 }
 
 .input:focus-visible {
-  border-color: var(--mb-color-accent);
+  border-color: var(--mb-color-outline);
   outline: var(--mb-border-width-thick) solid var(--mb-color-focus-ring);
   outline-offset: 2px;
 }
 
-/* Invalid: thicker danger border via inset shadow, so the layout never shifts. */
+/* Invalid (Figma › Text field, error): a soft tint and a thicker danger border via
+   inset shadow, so the layout never shifts. The message and icon carry the meaning. */
 .input[aria-invalid='true'] {
   border-color: var(--mb-color-danger);
+  background: color-mix(in srgb, var(--mb-color-danger) 8%, var(--mb-color-surface-raised));
   box-shadow: inset 0 0 0 var(--mb-border-width-thin) var(--mb-color-danger);
 }
 

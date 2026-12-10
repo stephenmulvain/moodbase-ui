@@ -13,15 +13,15 @@ describe('MoodEntryCard', () => {
   it('is an article named by its mood and date', () => {
     render(<MoodEntryCard {...base} />);
     expect(
-      screen.getByRole('article', { name: /Good\s+Monday,? 16 November/ }),
+      screen.getByRole('article', { name: /Content\s+Monday,? 16 November/ }),
     ).toBeInTheDocument();
   });
 
   it('uses a level 3 heading by default and accepts another level', () => {
     const { rerender } = render(<MoodEntryCard {...base} />);
-    expect(screen.getByRole('heading', { level: 3, name: 'Good' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 3, name: 'Content' })).toBeInTheDocument();
     rerender(<MoodEntryCard {...base} headingLevel={2} />);
-    expect(screen.getByRole('heading', { level: 2, name: 'Good' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Content' })).toBeInTheDocument();
   });
 
   it('marks up the date as a machine-readable <time>', () => {

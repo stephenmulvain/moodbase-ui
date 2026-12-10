@@ -1,0 +1,8 @@
+/*
+ * Moodbase type, matched to Figma: Londrina Solid for headings and main buttons,
+ * Geist for everything else. Self-hosted through Fontsource, so no third-party requests.
+ */
+@import '@fontsource/londrina-solid/400.css';
+@import '@fontsource/geist/400.css';
+@import '@fontsource/geist/500.css';
+@import '@fontsource/geist/600.css';

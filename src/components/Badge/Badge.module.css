@@ -25,7 +25,7 @@
 }
 
 .accent {
-  --_tone: var(--mb-color-accent);
+  --_tone: var(--mb-color-text);
 }
 
 .success {

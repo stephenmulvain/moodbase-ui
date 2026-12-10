@@ -65,15 +65,28 @@ const onSurfaces = (foreground: string, minimum: 4.5 | 3, use: string): Contrast
 export const contrastRequirements: ContrastRequirement[] = [
   ...onSurfaces('text', TEXT, 'Body text'),
   ...onSurfaces('text-muted', TEXT, 'Secondary text'),
+  ...onSurfaces('text-subtle', TEXT, 'Captions and hints'),
+  ...onSurfaces('text-placeholder', TEXT, 'Placeholder text'),
   ...onSurfaces('accent', TEXT, 'Links and accent text'),
   ...onSurfaces('success', TEXT, 'Success text and icons'),
   ...onSurfaces('warning', TEXT, 'Warning text and icons'),
   ...onSurfaces('danger', TEXT, 'Error text and icons'),
   ...onSurfaces('border-strong', NON_TEXT, 'Input and control outlines'),
   ...onSurfaces('focus-ring', NON_TEXT, 'Keyboard focus ring'),
-  { foreground: 'on-accent', background: 'accent', minimum: TEXT, use: 'Text on accent buttons' },
+  { foreground: 'on-accent', background: 'accent', minimum: TEXT, use: 'Text on selected chips' },
+  { foreground: 'on-action', background: 'action', minimum: TEXT, use: 'Text on main buttons' },
+  {
+    foreground: 'on-action',
+    background: 'action-soft',
+    minimum: TEXT,
+    use: 'Text on active pills',
+  },
   { foreground: 'on-accent', background: 'danger', minimum: TEXT, use: 'Text on danger buttons' },
-  ...([1, 2, 3, 4, 5] as const).flatMap((level) =>
-    onSurfaces(`mood-${level}`, NON_TEXT, `Mood ${level} icon and indicator`),
-  ),
+  // Moods are pastel fills with an ink face, word and outline on top, so the ink is what's checked.
+  ...([1, 2, 3, 4, 5] as const).map((level): ContrastRequirement => ({
+    foreground: 'text',
+    background: `mood-${level}`,
+    minimum: TEXT,
+    use: `Face, word and outline on mood ${String(level)}`,
+  })),
 ];

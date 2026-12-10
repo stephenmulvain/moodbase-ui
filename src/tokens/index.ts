@@ -13,14 +13,7 @@ import radius from './primitives/radius.json' with { type: 'json' };
 import shadow from './primitives/shadow.json' with { type: 'json' };
 import space from './primitives/space.json' with { type: 'json' };
 import typography from './primitives/typography.json' with { type: 'json' };
-import calmDark from './semantic/calm.dark.json' with { type: 'json' };
-import calmLight from './semantic/calm.light.json' with { type: 'json' };
-import warmDark from './semantic/warm.dark.json' with { type: 'json' };
-import warmLight from './semantic/warm.light.json' with { type: 'json' };
-
-import { brands, themes, type Brand, type Theme } from './themes.ts';
-
-export { brands, themes, type Brand, type Theme };
+import moodbase from './semantic/moodbase.json' with { type: 'json' };
 
 /** Every CSS custom property is namespaced, e.g. `--mb-color-surface`. */
 export const CSS_PREFIX = 'mb';
@@ -78,13 +71,8 @@ export const primitiveTokens: Token[] = flattenTokens({
   ...shadow,
 });
 
-const semanticSources: Record<Brand, Record<Theme, unknown>> = {
-  calm: { light: calmLight, dark: calmDark },
-  warm: { light: warmLight, dark: warmDark },
-};
-
-export const getSemanticTokens = (brand: Brand, theme: Theme): Token[] =>
-  flattenTokens(semanticSources[brand][theme]);
+/** Moodbase has one look, matched to Figma. Semantic tokens say what each colour is for. */
+export const semanticTokens: Token[] = flattenTokens(moodbase);
 
 const REFERENCE = /^\{([^{}]+)\}$/;
 
@@ -106,9 +94,9 @@ export function resolveTokenValue(token: Token): TokenValue {
 }
 
 /** Map of semantic name (e.g. 'color.surface') to resolved raw value. */
-export function resolveTheme(brand: Brand, theme: Theme): Record<string, string> {
+export function resolveSemantic(): Record<string, string> {
   return Object.fromEntries(
-    getSemanticTokens(brand, theme).map((token) => [token.name, String(resolveTokenValue(token))]),
+    semanticTokens.map((token) => [token.name, String(resolveTokenValue(token))]),
   );
 }
 
@@ -123,33 +111,14 @@ export function toCssValue(token: Token): string {
   return String(token.value);
 }
 
-/**
- * Structural checks: every brand/theme defines exactly the same semantic tokens,
- * and every reference points at a real primitive. Returns a list of problems.
- */
+/** Structural check: every semantic token references a real primitive. Returns a list of problems. */
 export function validateTokens(): string[] {
   const problems: string[] = [];
-  const reference = getSemanticTokens('calm', 'light').map((t) => t.name);
-
-  for (const brand of brands) {
-    for (const theme of themes) {
-      const tokens = getSemanticTokens(brand, theme);
-      const names = tokens.map((t) => t.name);
-      for (const name of reference) {
-        if (!names.includes(name)) problems.push(`${brand}.${theme} is missing "${name}".`);
-      }
-      for (const name of names) {
-        if (!reference.includes(name))
-          problems.push(`${brand}.${theme} has extra token "${name}".`);
-      }
-      for (const token of tokens) {
-        const ref = getReference(token.value);
-        if (!ref) problems.push(`${brand}.${theme} "${token.name}" must reference a primitive.`);
-        else if (!primitivesByName.has(ref)) {
-          problems.push(`${brand}.${theme} "${token.name}" references unknown "{${ref}}".`);
-        }
-      }
-    }
+  for (const token of semanticTokens) {
+    const ref = getReference(token.value);
+    if (!ref) problems.push(`"${token.name}" must reference a primitive.`);
+    else if (!primitivesByName.has(ref))
+      problems.push(`"${token.name}" references unknown "{${ref}}".`);
   }
   return problems;
 }

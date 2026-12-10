@@ -1,5 +1,6 @@
 // Public entry point for moodbase-ui.
 
+import './styles/fonts.css';
 import './styles/tokens.css';
 import './styles/base.css';
 
@@ -40,6 +41,3 @@ export type { TextElement, TextProps, TextSize, TextTone, TextWeight } from './c
 // Patterns: Moodbase-specific compositions of the components above.
 export { MoodEntryCard } from './patterns/MoodEntryCard';
 export type { MoodEntryCardProps } from './patterns/MoodEntryCard';
-
-export { brands, themes } from './tokens/themes';
-export type { Brand, Theme } from './tokens/themes';
