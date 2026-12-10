@@ -83,7 +83,7 @@ export const contrastRequirements: ContrastRequirement[] = [
   },
   { foreground: 'on-accent', background: 'danger', minimum: TEXT, use: 'Text on danger buttons' },
   // Moods are pastel fills with an ink face, word and outline on top, so the ink is what's checked.
-  ...([1, 2, 3, 4, 5] as const).map((level) => ({
+  ...([1, 2, 3, 4, 5] as const).map((level): ContrastRequirement => ({
     foreground: 'text',
     background: `mood-${level}`,
     minimum: TEXT,
