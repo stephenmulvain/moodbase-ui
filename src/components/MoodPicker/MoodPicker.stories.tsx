@@ -19,7 +19,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'The signature Moodbase control. Five moods on a cool-to-warm scale with no alarming reds: a hard day is acknowledged, never styled as an error. Each mood has a face and a word, so colour is never the only cue.',
+          'The signature Moodbase control, matched to Figma and the app. Five moods from Struggling to Happy, each a soft pastel tile with an ink face: a hard day is acknowledged, never styled as an error. Each mood has a face and a word, so colour is never the only cue.',
       },
     },
   },

@@ -39,7 +39,7 @@ export interface MoodPickerProps extends Omit<
 
 /**
  * "How are you feeling?" A radio group of five moods. Arrow keys move between moods,
- * each mood has a face and a text label, and the colours run cool to warm with no
+ * each mood has a face and a text label on a soft pastel tile, with no
  * alarming reds, so a hard day never looks like an error.
  */
 export function MoodPicker({
