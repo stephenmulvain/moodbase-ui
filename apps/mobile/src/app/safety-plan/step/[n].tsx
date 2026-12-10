@@ -3,7 +3,6 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { ArrowRight, Check, ChevronLeft, Plus, UserPlus, X } from 'lucide-react-native';
 import { useState } from 'react';
 import {
-  Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -16,11 +15,16 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '../../../components/Button';
 import { IconButton } from '../../../components/IconButton';
 import { PillButton } from '../../../components/PillButton';
-import { GetHelpButton, ProgressStepper, PromptCard } from '../../../components/SafetyPlanParts';
+import {
+  ContactRow,
+  GetHelpButton,
+  ProgressStepper,
+  PromptCard,
+} from '../../../components/SafetyPlanParts';
 import { Text } from '../../../components/Text';
 import { TextField } from '../../../components/TextField';
 import { steps, type ContactStep, type TextStep } from '../../../safetyPlan/steps';
-import { LIFELINE, type PlanContact } from '../../../safetyPlan/types';
+import { isLifeline, LIFELINE, withLifeline, type PlanContact } from '../../../safetyPlan/types';
 import { useSafetyPlan } from '../../../state/safetyPlan';
 import { useSafetyPlanDraft } from '../../../state/safetyPlanDraft';
 import { tokens } from '../../../theme/tokens';
@@ -156,28 +160,16 @@ function TextEntries({ step }: { step: TextStep }) {
 
 function ContactEntries({ step }: { step: ContactStep }) {
   const [draft, setDraft] = useSafetyPlanDraft();
-  const people = draft[step.key];
+  // In step 5 the 988 Lifeline is fixed: shown as a row, never edited or removed (spec §6.7).
+  const withCrisisLine = step.key === 'professionals';
+  const people = withCrisisLine ? draft[step.key].filter((p) => !isLifeline(p)) : draft[step.key];
   const [pickFailed, setPickFailed] = useState(false);
 
-  const update = (next: PlanContact[]) => setDraft((d) => ({ ...d, [step.key]: next }));
+  const update = (next: PlanContact[]) =>
+    setDraft((d) => ({ ...d, [step.key]: withCrisisLine ? withLifeline(next) : next }));
   const setField = (i: number, field: keyof PlanContact, text: string) =>
     update(people.map((p, j) => (j === i ? { ...p, [field]: text } : p)));
-
-  const remove = (i: number) => {
-    const person = people[i];
-    const doRemove = () => update(people.filter((_, j) => j !== i));
-    if (person?.phone === LIFELINE.phone) {
-      // The crisis line is removed only on purpose (spec §6.7).
-      Alert.alert(
-        'Remove the 988 Lifeline?',
-        'It’s free and open any time. You can add it back later.',
-        [
-          { text: 'Keep it', style: 'cancel' },
-          { text: 'Remove', style: 'destructive', onPress: doRemove },
-        ],
-      );
-    } else doRemove();
-  };
+  const remove = (i: number) => update(people.filter((_, j) => j !== i));
 
   const addFromContacts = async () => {
     setPickFailed(false);
@@ -194,6 +186,9 @@ function ContactEntries({ step }: { step: ContactStep }) {
 
   return (
     <View style={styles.entries}>
+      {withCrisisLine && (
+        <ContactRow contact={LIFELINE} detail="Call or text 988 · added for you" showCall={false} />
+      )}
       {people.map((person, i) => (
         <View key={i} style={styles.personCard}>
           <View style={styles.personHeader}>

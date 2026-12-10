@@ -74,7 +74,16 @@ export function PromptCard({ prompts }: { prompts: string[] }) {
 }
 
 /** Figma › Contact row: a person or service on the plan. The call button dials directly. */
-export function ContactRow({ contact }: { contact: PlanContact }) {
+export function ContactRow({
+  contact,
+  detail,
+  showCall = true,
+}: {
+  contact: PlanContact;
+  /** Second line; defaults to the phone number. */
+  detail?: string;
+  showCall?: boolean;
+}) {
   const initial = /\d/.test(contact.name.charAt(0))
     ? contact.name.slice(0, 3)
     : contact.name.charAt(0).toUpperCase();
@@ -90,10 +99,10 @@ export function ContactRow({ contact }: { contact: PlanContact }) {
           {contact.name}
         </Text>
         <Text variant="bodyS" tone="secondary">
-          {contact.phone}
+          {detail ?? contact.phone}
         </Text>
       </View>
-      {contact.phone ? (
+      {showCall && contact.phone ? (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`Call ${contact.name}`}

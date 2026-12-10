@@ -245,7 +245,7 @@ Figma: "Safety plan flow" (based on the Stanley-Brown safety plan) https://www.f
 Six steps: Warning signs · Things that help me cope · People and places that distract me · People I can ask for help · Professionals and crisis lines · Making my space safer. Then a confirmation screen, then "My safety plan".
 
 - **Given** any safety plan screen, **then** "Get help" is visible in the header and opens the Get help sheet (Call 988, Text 988, the user's people with call buttons, and "Outside the US? Find a helpline near you").
-- **Given** step 5, **then** 988 Lifeline is pre-filled and can't be deleted by accident (removing it asks for confirmation).
+- **Given** step 5, **then** the 988 Lifeline is always on the plan: a fixed row ("Call or text 988 · added for you") that can't be edited or removed. Older saved plans get it back.
 - **Given** any step, **when** the user taps "Skip this step for now", **then** progress continues and the step is marked unfinished in "My safety plan".
 - **Given** step 4, **when** the user taps "Add from contacts", **then** the OS contact picker opens (no access to the whole address book).
 - **Given** "Share with someone I trust", **then** a plain-text version of the plan goes to the OS share sheet.
