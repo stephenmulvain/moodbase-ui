@@ -29,6 +29,10 @@ export interface CheckIn {
   areas: AreaRating[];
   /** Answers for the factors turned on in Settings › What you track. */
   factors?: FactorValues;
+  /** Feelings picked in "What's behind it?" (checkIn/feelings.ts). */
+  feelings?: string[];
+  /** Optional free-text note. Stays on the phone like everything else. */
+  note?: string;
 }
 
 type Entry = Omit<CheckIn, 'id' | 'createdAt'>;

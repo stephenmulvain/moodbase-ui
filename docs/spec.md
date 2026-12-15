@@ -82,7 +82,7 @@ Onboarding (first launch only)
 └── Tabs
     ├── Home
     ├── Diary ─── Entry detail
-    ├── Check in (modal flow) ─── Feeling → Today's factors → Result
+    ├── Check in (modal flow) ─── Feeling → What's behind it? → Today's factors → Result
     ├── Insights ─── Why: <factor>
     └── Breathe ─── Exercise player
 Safety plan (stack, reachable from Home and check-in results)
@@ -102,8 +102,8 @@ interface CheckIn {
   id: string;
   createdAt: string; // ISO, local time zone kept
   mood: MoodLevel;
-  feelings: string[]; // e.g. ["Peace", "Gratitude"]
-  note?: string;
+  feelings: string[]; // e.g. ["Calm", "Grateful"], from the list for that mood (v5)
+  note?: string; // up to 1,000 characters (v5)
   areas: AreaRating[]; // "How did today go?"
   factors: FactorValue[]; // sleep, meds, drinks, exercise, caffeine
   weather?: WeatherSnapshot; // only if location is allowed
@@ -175,9 +175,12 @@ Screens: Welcome → Meet the faces → Check in, in seconds → Find your happy
 
 Figma: "Check in – Struggling / Low / Neutral / Content / Happy" (e.g. https://www.figma.com/design/Y5J1p3wSjqvR9lxQrrZAdq/Moodbase?node-id=84-19954)
 
-Steps: **How are you feeling?** (face carousel + row of five faces) → **How did today go?** (areas: Good / Tough, then optional tags) → **Result**.
+Steps: **How are you feeling?** (face carousel + row of five faces) → **What's behind it?** (feelings for that mood, plus an optional note) → **How did today go?** (areas: Good / Tough, then optional tags) → **Result**.
 
 - **Given** the user picks a face and taps Continue, **when** they tap "Save check-in" without adding anything else, **then** the check-in saves with just the mood and the Result screen shows.
+- **Given** "What's behind it?", **then** it shows the feelings for the chosen mood as multi-select chips and an optional note ("What's on your mind?"). Both can be skipped. Changing the mood drops feelings that don't belong to the new mood.
+- **Given** the mood is Struggling, Low or Neutral, **then** "Suicidal thoughts" is one of the feelings. **When** it's picked, **then** a support card appears straight away with Call 988, Text 988 and "Open my safety plan", and the Result screen leads with the same card, whatever face was picked.
+- **Given** the mood is Struggling or Low and "Suicidal thoughts" isn't picked, **then** "What's behind it?" shows a quiet "If you need to talk to someone" row that opens Get help.
 - **Given** "How did today go?", **when** the user taps an area's Good or Tough once, **then** it's selected; tapping it again clears it. Selecting Tough reveals that area's tags (e.g. Partner: Argument, Felt distant, Good talk).
 - **Given** a saved check-in, **when** the Result screen shows, **then** it thanks the user by name and shows the day count ("That's 33 days of looking after yourself"), with Edit available.
 - **Given** the mood is **Struggling or Low**, **when** the Result screen shows, **then** it includes "Take a breathe" (opens box breathing) and "Do you want to talk? Call or text 988" (opens the phone dialler or SMS).

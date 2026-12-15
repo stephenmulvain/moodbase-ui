@@ -34,6 +34,7 @@ export function TextField({ label, value, onFocus, onBlur, ...rest }: TextFieldP
         style={[
           styles.box,
           tokens.type.bodyM,
+          rest.multiline && styles.multiline,
           {
             borderWidth: strong ? 2 : tokens.borderWidth.default,
             borderColor: strong ? tokens.color.border.strong : tokens.color.text.placeholder,
@@ -54,4 +55,5 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.color.surface.card,
     color: tokens.color.text.primary,
   },
+  multiline: { minHeight: 104, textAlignVertical: 'top' },
 });

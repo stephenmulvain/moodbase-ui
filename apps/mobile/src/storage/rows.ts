@@ -10,6 +10,10 @@ export interface CheckInRow {
   areas: string;
   /** JSON object of tracked-factor answers (v4). */
   factors: string;
+  /** JSON array of feeling words (v5). */
+  feelings: string;
+  /** Free-text note (v5). */
+  note: string;
 }
 
 const areaKeys: readonly AreaKey[] = ['partner', 'home', 'work', 'friends', 'health', 'money'];
@@ -44,6 +48,18 @@ function parseFactors(json: string | undefined): FactorValues {
   }
 }
 
+/** Feeling words: short strings only, so a damaged row can't flood the screen. */
+function parseFeelings(json: string | undefined): string[] {
+  try {
+    const raw: unknown = JSON.parse(json ?? '[]');
+    return Array.isArray(raw)
+      ? raw.filter((f): f is string => typeof f === 'string' && f.length <= 40).slice(0, 30)
+      : [];
+  } catch {
+    return [];
+  }
+}
+
 /**
  * Turns a stored row back into a check-in. Returns null for a row that can't be trusted
  * (e.g. a bad mood value), so one damaged row never breaks the whole Diary.
@@ -62,6 +78,8 @@ export function rowToCheckIn(row: CheckInRow): CheckIn | null {
     mood: row.mood as CheckIn['mood'],
     areas: Array.isArray(areas) ? areas.filter(isArea) : [],
     factors: parseFactors(row.factors),
+    feelings: parseFeelings(row.feelings),
+    note: typeof row.note === 'string' ? row.note : '',
   };
 }
 
@@ -73,6 +91,8 @@ export function checkInToRow(checkIn: CheckIn, updatedAt: string): CheckInRow {
     mood: checkIn.mood,
     areas: JSON.stringify(checkIn.areas),
     factors: JSON.stringify(checkIn.factors ?? {}),
+    feelings: JSON.stringify(checkIn.feelings ?? []),
+    note: checkIn.note ?? '',
   };
 }
 
