@@ -20,6 +20,8 @@ import { PillButton } from '../../components/PillButton';
 import { PlanSectionRow } from '../../components/SafetyPlanParts';
 import { SupportNow } from '../../components/SupportNow';
 import { needsSupportNow } from '../../checkIn/feelings';
+import { localDay, reflectionFor } from '../../checkIn/reflection';
+import { ReflectionCard } from '../../components/ReflectionCard';
 import { Text } from '../../components/Text';
 import { moods } from '../../mood';
 import { useCheckInDraft } from '../../state/checkInDraft';
@@ -34,10 +36,10 @@ import { tokens } from '../../theme/tokens';
 /** Check-in step 3, the result (Figma: Check-in – Saved). */
 export default function Saved() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { checkIns, daysCheckedIn } = useCheckIns();
+  const { checkIns, daysCheckedIn, update } = useCheckIns();
   const { load } = useCheckInDraft();
   const { hasPlan } = useSafetyPlan();
-  const { settings } = useSettings();
+  const { settings, save: saveSettings } = useSettings();
   const insets = useSafeAreaInsets();
   const checkIn = checkIns.find((c) => c.id === id);
   if (!checkIn) return null;
@@ -46,6 +48,14 @@ export default function Saved() {
   // "Suicidal thoughts" leads with 988 and the safety plan, whatever face was picked.
   const supportNow = needsSupportNow(checkIn.feelings);
   const needsSupport = checkIn.mood <= 2 || supportNow;
+  const today = localDay(new Date());
+  // Rules-based, from this entry only; null after "Suicidal thoughts" (support comes first).
+  const reflection = settings.reflectionsHiddenOn === today ? null : reflectionFor(checkIn);
+  const saveNote = async (note: string) => {
+    const { id: _id, createdAt: _createdAt, ...entry } = checkIn;
+    await update(checkIn.id, { ...entry, note });
+  };
+  const notNow = () => void saveSettings({ ...settings, reflectionsHiddenOn: today });
   const days = `${String(daysCheckedIn)} ${daysCheckedIn === 1 ? 'day' : 'days'}`;
 
   const edit = () => {
@@ -171,6 +181,15 @@ export default function Saved() {
               onPress={() => router.push('/safety-plan')}
             />
           </>
+        )}
+
+        {reflection && (
+          <ReflectionCard
+            reflection={reflection}
+            note={checkIn.note ?? ''}
+            onSaveNote={saveNote}
+            onNotNow={notNow}
+          />
         )}
       </ScrollView>
 

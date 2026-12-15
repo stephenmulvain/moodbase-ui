@@ -13,6 +13,7 @@ describe('settings', () => {
       trackedFactors: ['sleep', 'meds'],
       weatherEnabled: false,
       appLock: false,
+      reflectionsHiddenOn: '',
     });
   });
 
@@ -44,5 +45,13 @@ describe('app lock', () => {
   it('is off unless saved as true', () => {
     assert.equal(parseSettings(JSON.stringify({ appLock: 'yes' })).appLock, false);
     assert.equal(parseSettings(JSON.stringify({ appLock: true })).appLock, true);
+    assert.equal(
+      parseSettings(JSON.stringify({ reflectionsHiddenOn: '2026-12-14' })).reflectionsHiddenOn,
+      '2026-12-14',
+    );
+    assert.equal(
+      parseSettings(JSON.stringify({ reflectionsHiddenOn: 'soon' })).reflectionsHiddenOn,
+      '',
+    );
   });
 });
