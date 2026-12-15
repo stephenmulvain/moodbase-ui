@@ -24,6 +24,7 @@ import {
 import { Text } from '../../../components/Text';
 import { TextField } from '../../../components/TextField';
 import { steps, type ContactStep, type TextStep } from '../../../safetyPlan/steps';
+import { canAddContact, canAddText, contactRows, textRows } from '../../../safetyPlan/rows';
 import { isLifeline, LIFELINE, withLifeline, type PlanContact } from '../../../safetyPlan/types';
 import { useSafetyPlan } from '../../../state/safetyPlan';
 import { useSafetyPlanDraft } from '../../../state/safetyPlanDraft';
@@ -124,9 +125,8 @@ export default function SafetyPlanStep() {
 function TextEntries({ step }: { step: TextStep }) {
   const [draft, setDraft] = useSafetyPlanDraft();
   const values = draft[step.key];
-  // Always show at least two fields, like Figma.
-  const shown =
-    values.length >= 2 ? values : [...values, ...Array<string>(2 - values.length).fill('')];
+  // One empty item to start; Add appears once the last one is filled in.
+  const shown = textRows(values);
 
   const set = (i: number, text: string) =>
     setDraft((d) => {
@@ -147,13 +147,15 @@ function TextEntries({ step }: { step: TextStep }) {
           returnKeyType="done"
         />
       ))}
-      <View style={styles.addRow}>
-        <PillButton
-          label={step.addLabel}
-          icon={Plus}
-          onPress={() => setDraft((d) => ({ ...d, [step.key]: [...shown, ''] }))}
-        />
-      </View>
+      {canAddText(values) && (
+        <View style={styles.addRow}>
+          <PillButton
+            label={step.addLabel}
+            icon={Plus}
+            onPress={() => setDraft((d) => ({ ...d, [step.key]: [...shown, ''] }))}
+          />
+        </View>
+      )}
     </View>
   );
 }
@@ -162,11 +164,15 @@ function ContactEntries({ step }: { step: ContactStep }) {
   const [draft, setDraft] = useSafetyPlanDraft();
   // In step 5 the 988 Lifeline is fixed: shown as a row, never edited or removed (spec §6.7).
   const withCrisisLine = step.key === 'professionals';
-  const people = withCrisisLine ? draft[step.key].filter((p) => !isLifeline(p)) : draft[step.key];
+  const saved = withCrisisLine ? draft[step.key].filter((p) => !isLifeline(p)) : draft[step.key];
+  // One empty person to start; Add appears once the last one has a name or number.
+  const people = contactRows(saved);
   const [pickFailed, setPickFailed] = useState(false);
 
   const update = (next: PlanContact[]) =>
     setDraft((d) => ({ ...d, [step.key]: withCrisisLine ? withLifeline(next) : next }));
+  // Picked contacts fill the empty starter card rather than adding below it.
+  const filled = people.filter((p) => p.name.trim() || p.phone.trim());
   const setField = (i: number, field: keyof PlanContact, text: string) =>
     update(people.map((p, j) => (j === i ? { ...p, [field]: text } : p)));
   const remove = (i: number) => update(people.filter((_, j) => j !== i));
@@ -178,7 +184,7 @@ function ContactEntries({ step }: { step: ContactStep }) {
       const picked = await Contact.presentPicker();
       if (!picked) return;
       const [name, phones] = await Promise.all([picked.getFullName(), picked.getPhones()]);
-      update([...people, { name: name ?? '', phone: phones[0]?.number ?? '' }]);
+      update([...filled, { name: name ?? '', phone: phones[0]?.number ?? '' }]);
     } catch {
       setPickFailed(true);
     }
@@ -195,12 +201,14 @@ function ContactEntries({ step }: { step: ContactStep }) {
             <Text variant="labelS" tone="secondary">
               {`Person ${String(i + 1)}`}
             </Text>
-            <IconButton
-              icon={X}
-              size="m"
-              accessibilityLabel={`Remove ${person.name || `person ${String(i + 1)}`}`}
-              onPress={() => remove(i)}
-            />
+            {(people.length > 1 || person.name || person.phone) && (
+              <IconButton
+                icon={X}
+                size="m"
+                accessibilityLabel={`Remove ${person.name || `person ${String(i + 1)}`}`}
+                onPress={() => remove(i)}
+              />
+            )}
           </View>
           <TextField
             label="Name"
@@ -223,11 +231,13 @@ function ContactEntries({ step }: { step: ContactStep }) {
             onPress={() => void addFromContacts()}
           />
         )}
-        <PillButton
-          label={step.addLabel}
-          icon={Plus}
-          onPress={() => update([...people, { name: '', phone: '' }])}
-        />
+        {canAddContact(saved) && (
+          <PillButton
+            label={step.addLabel}
+            icon={Plus}
+            onPress={() => update([...people, { name: '', phone: '' }])}
+          />
+        )}
       </View>
       {pickFailed && (
         <Text variant="bodyS" accessibilityRole="alert">
