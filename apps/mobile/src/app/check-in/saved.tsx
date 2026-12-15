@@ -18,6 +18,8 @@ import { IconButton } from '../../components/IconButton';
 import { MoodFace } from '../../components/MoodFace';
 import { PillButton } from '../../components/PillButton';
 import { PlanSectionRow } from '../../components/SafetyPlanParts';
+import { SupportNow } from '../../components/SupportNow';
+import { needsSupportNow } from '../../checkIn/feelings';
 import { Text } from '../../components/Text';
 import { moods } from '../../mood';
 import { useCheckInDraft } from '../../state/checkInDraft';
@@ -41,7 +43,9 @@ export default function Saved() {
   if (!checkIn) return null;
 
   const mood = moods[checkIn.mood];
-  const needsSupport = checkIn.mood <= 2;
+  // "Suicidal thoughts" leads with 988 and the safety plan, whatever face was picked.
+  const supportNow = needsSupportNow(checkIn.feelings);
+  const needsSupport = checkIn.mood <= 2 || supportNow;
   const days = `${String(daysCheckedIn)} ${daysCheckedIn === 1 ? 'day' : 'days'}`;
 
   const edit = () => {
@@ -50,6 +54,8 @@ export default function Saved() {
       mood: checkIn.mood,
       areas: Object.fromEntries(checkIn.areas.map((a) => [a.area, a])),
       factors: checkIn.factors ?? {},
+      feelings: checkIn.feelings ?? [],
+      note: checkIn.note ?? '',
     });
     router.replace('/check-in');
   };
@@ -98,6 +104,7 @@ export default function Saved() {
 
         {needsSupport && (
           <>
+            {supportNow && <SupportNow />}
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Take a breath. Box breathing, 2 to 4 minutes"
@@ -127,33 +134,35 @@ export default function Saved() {
               </View>
             </Pressable>
 
-            <View style={[styles.card, styles.talk, hardShadow('m', 1.5)]}>
-              <View style={styles.talkRow}>
-                <View style={styles.talkIcon}>
-                  <PhoneCall size={22} color={tokens.color.icon.default} />
+            {!supportNow && (
+              <View style={[styles.card, styles.talk, hardShadow('m', 1.5)]}>
+                <View style={styles.talkRow}>
+                  <View style={styles.talkIcon}>
+                    <PhoneCall size={22} color={tokens.color.icon.default} />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text variant="labelM">Do you want to talk?</Text>
+                    <Text variant="caption" tone="secondary">
+                      Call or text 988, free and any time. You’re not alone.
+                    </Text>
+                  </View>
                 </View>
-                <View style={{ flex: 1 }}>
-                  <Text variant="labelM">Do you want to talk?</Text>
-                  <Text variant="caption" tone="secondary">
-                    Call or text 988, free and any time. You’re not alone.
-                  </Text>
+                <View style={styles.talkActions}>
+                  <PillButton
+                    label="Call 988"
+                    icon={Phone}
+                    accessibilityLabel="Call 988, the Suicide and Crisis Lifeline"
+                    onPress={() => void Linking.openURL('tel:988')}
+                  />
+                  <PillButton
+                    label="Text 988"
+                    icon={MessageCircle}
+                    accessibilityLabel="Text 988, the Suicide and Crisis Lifeline"
+                    onPress={() => void Linking.openURL('sms:988')}
+                  />
                 </View>
               </View>
-              <View style={styles.talkActions}>
-                <PillButton
-                  label="Call 988"
-                  icon={Phone}
-                  accessibilityLabel="Call 988, the Suicide and Crisis Lifeline"
-                  onPress={() => void Linking.openURL('tel:988')}
-                />
-                <PillButton
-                  label="Text 988"
-                  icon={MessageCircle}
-                  accessibilityLabel="Text 988, the Suicide and Crisis Lifeline"
-                  onPress={() => void Linking.openURL('sms:988')}
-                />
-              </View>
-            </View>
+            )}
 
             <PlanSectionRow
               number={6}

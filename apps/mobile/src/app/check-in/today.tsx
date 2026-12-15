@@ -5,14 +5,14 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { areas } from '../../areas';
+import { cleanNote } from '../../checkIn/feelings';
 import { Button } from '../../components/Button';
 import { factorIcons } from '../../components/factorIcons';
 import { Chip } from '../../components/Chip';
+import { ChosenMood } from '../../components/ChosenMood';
 import { IconButton } from '../../components/IconButton';
-import { MoodFace } from '../../components/MoodFace';
 import { PillButton } from '../../components/PillButton';
 import { Text } from '../../components/Text';
-import { moods } from '../../mood';
 import { factorOptions } from '../../settings/factors';
 import { factorLabels, type Factor } from '../../settings/types';
 import { useCheckInDraft } from '../../state/checkInDraft';
@@ -35,7 +35,6 @@ export default function HowDidTodayGo() {
   );
   const { save, update } = useCheckIns();
   const insets = useSafeAreaInsets();
-  const mood = moods[draft.mood];
 
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState(false);
@@ -48,6 +47,8 @@ export default function HowDidTodayGo() {
         mood: draft.mood,
         areas: Object.values(draft.areas),
         factors: draft.factors,
+        feelings: draft.feelings,
+        note: cleanNote(draft.note),
       };
       let id = draft.editingId;
       if (id) await update(id, entry);
@@ -64,24 +65,7 @@ export default function HowDidTodayGo() {
       <ScrollView contentContainerStyle={styles.content}>
         <IconButton icon={ChevronLeft} accessibilityLabel="Back" onPress={() => router.back()} />
 
-        <View
-          style={[styles.chosen, hardShadow('m', 1.5), { backgroundColor: tint(mood.color, 0.3) }]}
-        >
-          <View style={[styles.chosenTile, { backgroundColor: mood.color }]}>
-            <MoodFace mood={draft.mood} size={44} accessible={false} />
-          </View>
-          <View style={{ flex: 1 }} accessible accessibilityLabel={`You're feeling ${mood.label}`}>
-            <Text variant="labelS" tone="secondary">
-              You’re feeling
-            </Text>
-            <Text variant="headingL">{mood.label}</Text>
-          </View>
-          <PillButton
-            label="Change"
-            accessibilityHint="Pick a different mood"
-            onPress={() => router.back()}
-          />
-        </View>
+        <ChosenMood mood={draft.mood} onChange={() => router.dismissTo('/check-in')} />
 
         <View style={styles.title}>
           <Text variant="displayL" accessibilityRole="header">
@@ -215,25 +199,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: tokens.space[6],
     paddingBottom: tokens.space[6],
     gap: tokens.space[4],
-  },
-  chosen: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-    paddingLeft: 10,
-    paddingRight: tokens.space[3],
-    paddingVertical: 10,
-    borderRadius: tokens.radius.lg,
-    borderColor: tokens.color.border.strong,
-  },
-  chosenTile: {
-    width: 56,
-    height: 56,
-    borderRadius: 19,
-    borderWidth: tokens.borderWidth.default,
-    borderColor: tokens.color.border.strong,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   title: { gap: tokens.space[1] },
   area: {

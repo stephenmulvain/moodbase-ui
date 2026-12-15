@@ -11,6 +11,8 @@ const row = (overrides: Partial<CheckInRow> = {}): CheckInRow => ({
   mood: 1,
   areas: JSON.stringify([{ area: 'partner', rating: 'tough', tags: ['Argument'] }]),
   factors: JSON.stringify({ sleep: 'over8', meds: 'taken' }),
+  feelings: JSON.stringify(['Despair', 'Suicidal thoughts']),
+  note: 'Rough night.',
   ...overrides,
 });
 
@@ -31,6 +33,14 @@ describe('check-in rows', () => {
     assert.deepEqual(rowToCheckIn(row())?.factors, { sleep: 'over8', meds: 'taken' });
     assert.deepEqual(rowToCheckIn(row({ factors: 'not json' }))?.factors, {});
     assert.deepEqual(rowToCheckIn(row({ factors: '[1]' }))?.factors, {});
+  });
+
+  it('keeps feelings and the note, and survives rows from before v5', () => {
+    const checkIn = rowToCheckIn(row());
+    assert.deepEqual(checkIn?.feelings, ['Despair', 'Suicidal thoughts']);
+    assert.equal(checkIn?.note, 'Rough night.');
+    assert.deepEqual(rowToCheckIn(row({ feelings: 'not json' }))?.feelings, []);
+    assert.deepEqual(rowToCheckIn(row({ feelings: '[1, "Calm"]' }))?.feelings, ['Calm']);
   });
 
   it('rejects a mood outside 1–5', () => {

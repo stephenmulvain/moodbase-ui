@@ -94,6 +94,22 @@ export default function DiaryEntryDetail() {
           </Text>
         )}
 
+        {((checkIn.feelings?.length ?? 0) > 0 || !!checkIn.note) && (
+          <View style={[styles.card, hardShadow('m', 1.5)]}>
+            <Text variant="headingS" accessibilityRole="header">
+              What was behind it
+            </Text>
+            {(checkIn.feelings?.length ?? 0) > 0 && (
+              <Text variant="bodyM">{checkIn.feelings?.join(' · ')}</Text>
+            )}
+            {!!checkIn.note && (
+              <Text variant="bodyM" tone="secondary">
+                {checkIn.note}
+              </Text>
+            )}
+          </View>
+        )}
+
         <View style={[styles.card, hardShadow('m', 1.5)]}>
           <Text variant="headingS" accessibilityRole="header">
             How the day went

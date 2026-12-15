@@ -3,7 +3,7 @@ import { Stack } from 'expo-router';
 import { CheckInDraftProvider } from '../../state/checkInDraft';
 import { tokens } from '../../theme/tokens';
 
-/** The check-in flow: How are you feeling? → How did today go? → Saved. */
+/** The check-in flow: How are you feeling? → What’s behind it? → How did today go? → Saved. */
 export default function CheckInLayout() {
   return (
     <CheckInDraftProvider>
@@ -14,6 +14,7 @@ export default function CheckInLayout() {
         }}
       >
         <Stack.Screen name="index" />
+        <Stack.Screen name="feelings" />
         <Stack.Screen name="today" />
         <Stack.Screen name="saved" options={{ gestureEnabled: false }} />
       </Stack>

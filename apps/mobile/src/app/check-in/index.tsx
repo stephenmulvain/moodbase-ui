@@ -42,6 +42,8 @@ export default function HowAreYouFeeling() {
         mood: saved.mood,
         areas: Object.fromEntries(saved.areas.map((a) => [a.area, a])),
         factors: saved.factors ?? {},
+        feelings: saved.feelings ?? [],
+        note: saved.note ?? '',
       });
     }
     // Only when the screen opens with a new ?edit value.
@@ -137,7 +139,7 @@ export default function HowAreYouFeeling() {
       </ScrollView>
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + tokens.space[4] }]}>
-        <Button label="Continue" onPress={() => router.push('/check-in/today')} />
+        <Button label="Continue" onPress={() => router.push('/check-in/feelings')} />
       </View>
     </View>
   );

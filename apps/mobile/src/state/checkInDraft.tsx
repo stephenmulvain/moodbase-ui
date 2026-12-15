@@ -1,5 +1,6 @@
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
 
+import { NOTE_MAX, feelingsForMood, toggleFeeling } from '../checkIn/feelings';
 import type { MoodLevel } from '../mood';
 import { factorsFromToday, pickFactor, type FactorValues } from '../settings/factors';
 import type { Factor } from '../settings/types';
@@ -11,6 +12,8 @@ interface Draft {
   mood: MoodLevel;
   areas: Partial<Record<AreaKey, AreaRating>>;
   factors: FactorValues;
+  feelings: string[];
+  note: string;
   /** True when the factor answers were carried over from earlier today. */
   prefilled?: boolean;
 }
@@ -23,6 +26,8 @@ interface DraftValue {
   toggleTag: (area: AreaKey, tag: string) => void;
   /** Picking the same answer again clears it. */
   setFactor: (factor: Factor, value: string) => void;
+  toggleFeeling: (feeling: string) => void;
+  setNote: (note: string) => void;
   load: (draft: Draft) => void;
 }
 
@@ -34,13 +39,22 @@ export function CheckInDraftProvider({ children }: { children: ReactNode }) {
   // A new check-in starts with today's earlier answers for sleep, meds and so on.
   const [draft, setDraft] = useState<Draft>(() => {
     const factors = factorsFromToday(checkIns);
-    return { mood: 3, areas: {}, factors, prefilled: Object.keys(factors).length > 0 };
+    return {
+      mood: 3,
+      areas: {},
+      factors,
+      feelings: [],
+      note: '',
+      prefilled: Object.keys(factors).length > 0,
+    };
   });
 
   const value = useMemo<DraftValue>(
     () => ({
       draft,
-      setMood: (mood) => setDraft((d) => ({ ...d, mood })),
+      // Feelings that don't belong to the new mood are dropped ("Despair" on a Happy day).
+      setMood: (mood) =>
+        setDraft((d) => ({ ...d, mood, feelings: feelingsForMood(mood, d.feelings) })),
       rate: (area, rating) =>
         setDraft((d) => {
           const areas = { ...d.areas };
@@ -59,6 +73,9 @@ export function CheckInDraftProvider({ children }: { children: ReactNode }) {
         }),
       setFactor: (factor, value) =>
         setDraft((d) => ({ ...d, factors: pickFactor(d.factors, factor, value) })),
+      toggleFeeling: (feeling) =>
+        setDraft((d) => ({ ...d, feelings: toggleFeeling(d.feelings, feeling) })),
+      setNote: (note) => setDraft((d) => ({ ...d, note: note.slice(0, NOTE_MAX) })),
       load: (next) => setDraft(next),
     }),
     [draft],
