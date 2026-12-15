@@ -199,6 +199,7 @@ Contents: greeting + day count, **Check in** button, **This week** strip (Mon–
 - **Given** no check-ins, **then** the week strip shows empty dashed slots and the subtitle reads "Let's get started".
 - **Given** a missed day, **then** its slot stays empty with no warning styling.
 - **Given** 3+ check-ins in a time-of-day band, **then** "When you feel best" shows a one-line takeaway (e.g. "You tend to feel lighter later in the day").
+- **Given** the month calendar, **then** each day shows the latest check-in's face, today is outlined, and days without a check-in stay as empty dashed slots. Tapping a face opens that check-in. The arrows move between months and stop at the current month.
 - **Given** the week summary, **then** it's generated from counts ("Mostly Content this week, with 1 Happy day"; "Struggling more than usual this week" when Struggling/Low days ≥ 3).
 
 ### 6.4 Diary
