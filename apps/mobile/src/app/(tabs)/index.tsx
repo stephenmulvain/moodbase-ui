@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '../../components/Button';
 import { IconButton } from '../../components/IconButton';
+import { MonthCalendar } from '../../components/MonthCalendar';
 import { MoodFace } from '../../components/MoodFace';
 import { PlanSectionRow } from '../../components/SafetyPlanParts';
 import { Text } from '../../components/Text';
@@ -33,7 +34,7 @@ const DAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 const DAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const BAND_LABELS = { morning: 'Morning', afternoon: 'Afternoon', evening: 'Evening' } as const;
 
-/** Home (spec §6.3, Figma › Home – Weekly). */
+/** Home (spec §6.3, Figma › Home – Weekly and Home – Monthly). */
 export default function Home() {
   const { checkIns, daysCheckedIn } = useCheckIns();
   const { hasPlan } = useSafetyPlan();
@@ -212,6 +213,8 @@ export default function Home() {
             </View>
           </Card>
         )}
+
+        <MonthCalendar checkIns={checkIns} now={now} />
 
         <PlanSectionRow
           number={6}

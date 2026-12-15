@@ -151,6 +151,33 @@ export function monthMix(
   return { title: `${MONTHS[now.getMonth()] ?? ''} so far`, total, counts };
 }
 
+/** "December 2026". */
+export const monthTitle = (year: number, month: number): string =>
+  `${MONTHS[month] ?? ''} ${String(year)}`;
+
+/**
+ * The month as Monday-first weeks for the calendar (Figma › Home – Monthly). Days outside the
+ * month are null, so every week has 7 cells.
+ */
+export function monthGrid(year: number, month: number): (Date | null)[][] {
+  const first = new Date(year, month, 1);
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const lead = (first.getDay() + 6) % 7;
+  const cells: (Date | null)[] = [
+    ...Array.from({ length: lead }, () => null),
+    ...Array.from({ length: daysInMonth }, (_, i) => new Date(year, month, i + 1)),
+  ];
+  while (cells.length % 7 !== 0) cells.push(null);
+  return Array.from({ length: cells.length / 7 }, (_, w) => cells.slice(w * 7, w * 7 + 7));
+}
+
+/** Check-ins in a month (for the calendar's count). */
+export const countInMonth = (checkIns: readonly CheckIn[], year: number, month: number): number =>
+  checkIns.filter((c) => {
+    const d = new Date(c.createdAt);
+    return d.getFullYear() === year && d.getMonth() === month;
+  }).length;
+
 /** "Good morning" / "Good afternoon" / "Good evening". */
 export const greeting = (now: Date): string =>
   `Good ${now.getHours() < 12 ? 'morning' : now.getHours() < 18 ? 'afternoon' : 'evening'}`;

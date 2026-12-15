@@ -5,9 +5,12 @@ import { describe, it } from 'node:test';
 import type { CheckIn } from '../state/checkIns';
 import {
   bandInsight,
+  countInMonth,
   greeting,
   latestOn,
+  monthGrid,
   monthMix,
+  monthTitle,
   weekDays,
   weekRange,
   weekSummary,
@@ -65,6 +68,21 @@ describe('home stats', () => {
     assert.equal(mix.title, 'November so far');
     assert.equal(mix.total, 3);
     assert.deepEqual(mix.counts, { 1: 1, 2: 0, 3: 0, 4: 2, 5: 0 });
+  });
+
+  it('lays out a month Monday-first, like Figma', () => {
+    // November 2026 starts on a Sunday, so the first week has six empty cells.
+    const weeks = monthGrid(2026, 10);
+    assert.equal(weeks.length, 6);
+    assert.ok(weeks.every((w) => w.length === 7));
+    assert.deepEqual(weeks[0]?.slice(0, 6), [null, null, null, null, null, null]);
+    assert.equal(weeks[0]?.[6]?.getDate(), 1);
+    assert.equal(weeks[5]?.[0]?.getDate(), 30);
+    assert.equal(monthTitle(2026, 10), 'November 2026');
+  });
+
+  it('counts check-ins in a month', () => {
+    assert.equal(countInMonth([at(3, 1, 9), at(4, 30, 20), at(2, 1, 9, 11)], 2026, 10), 2);
   });
 
   it('greets by time of day', () => {
