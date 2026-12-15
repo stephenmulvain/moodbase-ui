@@ -7,17 +7,23 @@ const items = (plan: SafetyPlan, key: StepKey): string[] =>
     ? plan[key].filter((c) => c.name.trim() || c.phone.trim()).map(contactLine)
     : plan[key].map((s) => s.trim()).filter(Boolean);
 
-/** "Can't sleep, mind racing · +2 more", or "Not filled in yet". */
+/** Names only for people, so summaries stay short and numbers never wrap mid-line. */
+const summaryItems = (plan: SafetyPlan, key: StepKey): string[] =>
+  key === 'peopleToAsk' || key === 'professionals'
+    ? plan[key].filter((c) => c.name.trim() || c.phone.trim()).map((c) => c.name.trim() || c.phone)
+    : items(plan, key);
+
+/** Up to two entries, then a count: "Can't sleep · Skipping meals · +1 more", or "Not filled in yet". */
 export function summarise(plan: SafetyPlan, key: StepKey): string {
-  const all = items(plan, key);
-  const first = all[0];
-  if (!first) return 'Not filled in yet';
-  return all.length === 1 ? first : `${first} · +${String(all.length - 1)} more`;
+  const all = summaryItems(plan, key);
+  if (all.length === 0) return 'Not filled in yet';
+  const shown = all.slice(0, 2).join(' · ');
+  return all.length > 2 ? `${shown} · +${String(all.length - 2)} more` : shown;
 }
 
 export const isFilled = (plan: SafetyPlan, key: StepKey): boolean => items(plan, key).length > 0;
 
-/** Plain-text plan for "Share with someone I trust". */
+/** Plain-text plan for "Share my plan". */
 export function planToText(
   plan: SafetyPlan,
   sections: { key: StepKey; sectionTitle: string }[],

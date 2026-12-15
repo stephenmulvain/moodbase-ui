@@ -152,7 +152,7 @@ function MyPlan() {
       </ScrollView>
       <View style={styles.footer}>
         <Button
-          label="Share with someone I trust"
+          label="Share my plan"
           variant="secondary"
           leadingIcon={Share2}
           onPress={() => void Share.share({ message: planToText(plan, steps) })}
