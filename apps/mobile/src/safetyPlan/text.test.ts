@@ -23,8 +23,17 @@ describe('safety plan text', () => {
     const p = plan({
       warningSigns: ['Can’t sleep, mind racing', 'Skipping meals', 'Staying in bed'],
     });
-    assert.equal(summarise(p, 'warningSigns'), 'Can’t sleep, mind racing · +2 more');
+    assert.equal(
+      summarise(p, 'warningSigns'),
+      'Can’t sleep, mind racing · Skipping meals · +1 more',
+    );
+    assert.equal(
+      summarise(plan({ warningSigns: ['Skipping meals', 'Staying in bed'] }), 'warningSigns'),
+      'Skipping meals · Staying in bed',
+    );
     assert.equal(summarise(p, 'makingSafer'), 'Not filled in yet');
+    const people = plan({ professionals: [{ name: 'Dr. Patel', phone: '(555) 010-4421' }] });
+    assert.equal(summarise(people, 'professionals'), 'Dr. Patel');
     assert.equal(isFilled(p, 'makingSafer'), false);
   });
 

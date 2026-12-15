@@ -251,7 +251,7 @@ Six steps: Warning signs · Things that help me cope · People and places that d
 - **Given** step 5, **then** the 988 Lifeline is always on the plan: a fixed row ("Call or text 988 · added for you") that can't be edited or removed. Older saved plans get it back.
 - **Given** any step, **when** the user taps "Skip this step for now", **then** progress continues and the step is marked unfinished in "My safety plan".
 - **Given** step 4, **when** the user taps "Add from contacts", **then** the OS contact picker opens (no access to the whole address book).
-- **Given** "Share with someone I trust", **then** a plain-text version of the plan goes to the OS share sheet.
+- **Given** "Share my plan", **then** a plain-text version of the plan goes to the OS share sheet.
 - **Given** the plan is saved, **then** "My safety plan" shows "Updated today" and each step's summary, with Edit.
 - The safety plan works fully offline.
 

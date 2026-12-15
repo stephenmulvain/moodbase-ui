@@ -74,7 +74,19 @@ export function deleteCheckIn(_db: SQLiteDatabase, id: string): Promise<void> {
   return Promise.resolve();
 }
 
-let plan: string | null = null;
+// Browser preview only: ?demo also starts with a filled-in safety plan.
+let plan: string | null =
+  typeof window !== 'undefined' && window.location.search.includes('demo')
+    ? JSON.stringify({
+        updatedAt: new Date().toISOString(),
+        warningSigns: ['Can’t sleep, mind racing', 'Skipping meals', 'Staying in bed all day'],
+        copingStrategies: ['Box breathing', 'A walk around the block'],
+        distractions: ['Coffee with Sam'],
+        peopleToAsk: [{ name: 'Sam', phone: '(555) 010-2234' }],
+        professionals: [{ name: 'Dr. Patel', phone: '(555) 010-4421' }],
+        makingSafer: [],
+      })
+    : null;
 
 export function getSafetyPlanJson(): Promise<string | null> {
   return Promise.resolve(plan);
