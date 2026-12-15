@@ -14,6 +14,7 @@ import { Button } from '../../components/Button';
 import { Chip } from '../../components/Chip';
 import { ChosenMood } from '../../components/ChosenMood';
 import { IconButton } from '../../components/IconButton';
+import { ProgressStepper } from '../../components/SafetyPlanParts';
 import { SupportNow } from '../../components/SupportNow';
 import { Text } from '../../components/Text';
 import { TextField } from '../../components/TextField';
@@ -37,7 +38,15 @@ export default function WhatsBehindIt() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <IconButton icon={ChevronLeft} accessibilityLabel="Back" onPress={() => router.back()} />
+        <View style={styles.topBar}>
+          <IconButton icon={ChevronLeft} accessibilityLabel="Back" onPress={() => router.back()} />
+          <View style={styles.progress}>
+            <Text variant="labelS" importantForAccessibility="no" accessibilityElementsHidden>
+              Step 2 of 3
+            </Text>
+            <ProgressStepper current={2} total={3} />
+          </View>
+        </View>
 
         <ChosenMood mood={draft.mood} onChange={() => router.back()} />
 
@@ -46,7 +55,7 @@ export default function WhatsBehindIt() {
             What’s behind it?
           </Text>
           <Text variant="bodyM" tone="secondary">
-            Pick any feelings that fit. Skip if you’re not sure.
+            Pick any emotions that fit. Skip if you’re not sure.
           </Text>
         </View>
 
@@ -64,14 +73,17 @@ export default function WhatsBehindIt() {
 
         {supportNow && <SupportNow />}
 
-        <TextField
-          label="Add a note"
-          placeholder="What’s on your mind?"
-          value={draft.note}
-          onChangeText={setNote}
-          multiline
-          maxLength={NOTE_MAX}
-        />
+        {/* Figma: with "Suicidal thoughts" picked, support replaces the note. The note is kept. */}
+        {!supportNow && (
+          <TextField
+            label="Add a note"
+            placeholder="What’s on your mind?"
+            value={draft.note}
+            onChangeText={setNote}
+            multiline
+            maxLength={NOTE_MAX}
+          />
+        )}
 
         {hardDay && !supportNow && (
           <Pressable
@@ -108,6 +120,8 @@ const styles = StyleSheet.create({
     paddingBottom: tokens.space[6],
     gap: tokens.space[4],
   },
+  topBar: { flexDirection: 'row', alignItems: 'center', gap: tokens.space[3] },
+  progress: { flex: 1, gap: 6 },
   title: { gap: tokens.space[1] },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.space[2] },
   nudge: {
