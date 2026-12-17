@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { areas as areaList } from '../areas';
 import { formatTime } from '../diary/group';
+import { feelingsPreview, notePreview } from '../diary/preview';
 import { moods } from '../mood';
 import type { CheckIn } from '../state/checkIns';
 import { tokens } from '../theme/tokens';
@@ -22,7 +23,10 @@ export function summariseAreas(checkIn: CheckIn): string {
     .join(' · ');
 }
 
-/** Figma › Diary entry: mood tile, mood word, time and what happened. Tapping opens the entry. */
+/**
+ * Figma › Diary entry: mood tile, mood word, time, emotions, what happened and the start of the
+ * note. Tapping opens the entry.
+ */
 export function DiaryEntry({
   checkIn,
   showDivider,
@@ -36,10 +40,21 @@ export function DiaryEntry({
   const summary = summariseAreas(checkIn);
   const tags = checkIn.areas.flatMap((a) => a.tags);
   const time = formatTime(checkIn.createdAt);
+  const feelings = feelingsPreview(checkIn.feelings);
+  const note = notePreview(checkIn.note);
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={[mood.label, time, summary, tags.join(', ')].filter(Boolean).join('. ')}
+      accessibilityLabel={[
+        mood.label,
+        time,
+        feelings.replaceAll(' · ', ', '),
+        summary,
+        tags.join(', '),
+        note,
+      ]
+        .filter(Boolean)
+        .join('. ')}
       accessibilityHint="Opens this check-in"
       onPress={onPress}
       style={({ pressed }) => [styles.entry, { opacity: pressed ? 0.7 : 1 }]}
@@ -55,6 +70,11 @@ export function DiaryEntry({
               {time}
             </Text>
           </View>
+          {feelings ? (
+            <Text variant="bodyS" tone="secondary">
+              {feelings}
+            </Text>
+          ) : null}
           {summary ? (
             <Text variant="bodyS" tone="secondary">
               {summary}
@@ -65,6 +85,11 @@ export function DiaryEntry({
               {tags.join(' · ')}
             </Text>
           )}
+          {note ? (
+            <Text variant="bodyS" numberOfLines={2} style={styles.note}>
+              {note}
+            </Text>
+          ) : null}
         </View>
       </View>
       {showDivider && <View style={styles.divider} />}
@@ -84,5 +109,6 @@ const styles = StyleSheet.create({
   },
   text: { flex: 1, gap: 2 },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
+  note: { marginTop: 2 },
   divider: { height: 1, backgroundColor: tokens.color.border.subtle },
 });
