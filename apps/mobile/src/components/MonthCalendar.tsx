@@ -77,6 +77,8 @@ export function MonthCalendar({ checkIns, now }: { checkIns: readonly CheckIn[];
                     accessibilityRole="button"
                     accessibilityLabel={spoken}
                     accessibilityHint="Opens this check-in"
+                    // 36pt tile, 44pt to the finger (cells are ~43pt wide, so 4pt each side).
+                    hitSlop={4}
                     onPress={() => router.push({ pathname: '/diary/[id]', params: { id: c.id } })}
                     style={({ pressed }) => [
                       styles.tile,

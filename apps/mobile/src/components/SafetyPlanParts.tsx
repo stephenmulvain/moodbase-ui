@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { BadgeQuestionMark, Lightbulb, Phone } from 'lucide-react-native';
+import { BadgeQuestionMark, Lightbulb, Phone, type LucideIcon } from 'lucide-react-native';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 
 import type { PlanContact } from '../safetyPlan/types';
@@ -119,11 +119,15 @@ export function ContactRow({
 /** Figma › Plan section row: one step of the saved plan, summarised. */
 export function PlanSectionRow({
   number,
+  icon: Icon,
   title,
   summary,
   onPress,
 }: {
-  number: number;
+  /** Step number (1–6) on My safety plan. */
+  number?: number;
+  /** Used instead of a number for the "My safety plan" shortcut (Home, Saved, Get help). */
+  icon?: LucideIcon;
   title: string;
   summary: string;
   onPress?: () => void;
@@ -131,13 +135,19 @@ export function PlanSectionRow({
   return (
     <Pressable
       accessibilityRole={onPress ? 'button' : undefined}
-      accessibilityLabel={`${String(number)}. ${title}. ${summary}`}
+      accessibilityLabel={[number === undefined ? '' : `${String(number)}.`, `${title}.`, summary]
+        .filter(Boolean)
+        .join(' ')}
       disabled={!onPress}
       onPress={onPress}
       style={({ pressed }) => [styles.section, { opacity: pressed ? 0.75 : 1 }]}
     >
       <View style={styles.sectionNumber}>
-        <Text variant="headingS">{String(number)}</Text>
+        {Icon ? (
+          <Icon size={22} color={tokens.color.icon.default} strokeWidth={2.25} />
+        ) : (
+          <Text variant="headingS">{String(number)}</Text>
+        )}
       </View>
       <View style={{ flex: 1, gap: 2 }}>
         <Text variant="labelM">{title}</Text>
