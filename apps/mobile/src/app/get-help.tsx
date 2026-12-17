@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { X } from 'lucide-react-native';
+import { ListOrdered, X } from 'lucide-react-native';
 import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -72,7 +72,7 @@ export default function GetHelp() {
           Your plan
         </Text>
         <PlanSectionRow
-          number={steps.length}
+          icon={ListOrdered}
           title="My safety plan"
           summary={
             hasPlan
@@ -124,6 +124,11 @@ const styles = StyleSheet.create({
   },
   actions: { flexDirection: 'row', gap: 10, paddingTop: 10 },
   upper: { textTransform: 'uppercase' },
-  link: { alignSelf: 'center', padding: tokens.space[2] },
+  link: {
+    alignSelf: 'center',
+    minHeight: tokens.size.touchTarget,
+    justifyContent: 'center',
+    paddingHorizontal: tokens.space[3],
+  },
   underline: { textDecorationLine: 'underline' },
 });

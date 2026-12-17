@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { LifeBuoy, Settings as SettingsIcon } from 'lucide-react-native';
+import { LifeBuoy, ListOrdered, Settings as SettingsIcon } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -217,7 +217,7 @@ export default function Home() {
         <MonthCalendar checkIns={checkIns} now={now} />
 
         <PlanSectionRow
-          number={6}
+          icon={ListOrdered}
           title="My safety plan"
           summary={
             hasPlan ? 'Your plan for hard days' : 'Make a plan on a calm day, for the hard ones'

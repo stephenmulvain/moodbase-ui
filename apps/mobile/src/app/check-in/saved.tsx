@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import {
   Check,
   Clock,
+  ListOrdered,
   MessageCircle,
   Pencil,
   Phone,
@@ -175,7 +176,7 @@ export default function Saved() {
             )}
 
             <PlanSectionRow
-              number={6}
+              icon={ListOrdered}
               title="My safety plan"
               summary={hasPlan ? 'Your steps for a hard day' : 'Make a plan for days like this'}
               onPress={() => router.push('/safety-plan')}
