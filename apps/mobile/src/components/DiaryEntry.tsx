@@ -70,7 +70,11 @@ export function DiaryEntry({
               {time}
             </Text>
           </View>
-          {feelings ? <Text variant="labelS">{feelings}</Text> : null}
+          {feelings ? (
+            <Text variant="bodyS" tone="secondary">
+              {feelings}
+            </Text>
+          ) : null}
           {summary ? (
             <Text variant="bodyS" tone="secondary">
               {summary}
@@ -82,8 +86,8 @@ export function DiaryEntry({
             </Text>
           )}
           {note ? (
-            <Text variant="bodyS" tone="secondary" numberOfLines={2} style={styles.note}>
-              “{note}”
+            <Text variant="bodyS" numberOfLines={2} style={styles.note}>
+              {note}
             </Text>
           ) : null}
         </View>
@@ -105,6 +109,6 @@ const styles = StyleSheet.create({
   },
   text: { flex: 1, gap: 2 },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
-  note: { fontStyle: 'italic', marginTop: 2 },
+  note: { marginTop: 2 },
   divider: { height: 1, backgroundColor: tokens.color.border.subtle },
 });
