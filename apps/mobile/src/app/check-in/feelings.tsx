@@ -122,7 +122,7 @@ export default function WhatsBehindIt() {
           onPress={() => void saveCheckIn()}
           style={styles.saveNow}
         >
-          <Text variant="labelM" style={styles.underline}>
+          <Text variant="labelS" style={styles.underline}>
             {saving ? 'Saving…' : 'Save now'}
           </Text>
         </Pressable>
