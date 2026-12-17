@@ -1,11 +1,9 @@
 import { router } from 'expo-router';
 import { ChevronLeft } from 'lucide-react-native';
-import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { areas } from '../../areas';
-import { cleanNote } from '../../checkIn/feelings';
 import { Button } from '../../components/Button';
 import { factorIcons } from '../../components/factorIcons';
 import { Chip } from '../../components/Chip';
@@ -16,7 +14,7 @@ import { Text } from '../../components/Text';
 import { factorOptions } from '../../settings/factors';
 import { factorLabels, type Factor } from '../../settings/types';
 import { useCheckInDraft } from '../../state/checkInDraft';
-import { useCheckIns } from '../../state/checkIns';
+import { useSaveCheckIn } from '../../state/useSaveCheckIn';
 import { useSettings } from '../../state/settings';
 import { tint } from '../../theme/color';
 import { hardShadow } from '../../theme/shadow';
@@ -33,32 +31,8 @@ export default function HowDidTodayGo() {
   const tracked = (Object.keys(factorLabels) as Factor[]).filter((f) =>
     settings.trackedFactors.includes(f),
   );
-  const { save, update } = useCheckIns();
   const insets = useSafeAreaInsets();
-
-  const [saving, setSaving] = useState(false);
-  const [saveError, setSaveError] = useState(false);
-
-  const onSave = async () => {
-    setSaving(true);
-    setSaveError(false);
-    try {
-      const entry = {
-        mood: draft.mood,
-        areas: Object.values(draft.areas),
-        factors: draft.factors,
-        feelings: draft.feelings,
-        note: cleanNote(draft.note),
-      };
-      let id = draft.editingId;
-      if (id) await update(id, entry);
-      else id = (await save(entry)).id;
-      router.replace({ pathname: '/check-in/saved', params: { id } });
-    } catch {
-      setSaveError(true);
-      setSaving(false);
-    }
-  };
+  const { saving, saveError, saveCheckIn } = useSaveCheckIn();
 
   return (
     <View style={[styles.page, { paddingTop: insets.top + tokens.space[2] }]}>
@@ -186,7 +160,7 @@ export default function HowDidTodayGo() {
         <Button
           label={saving ? 'Saving…' : 'Save check-in'}
           disabled={saving}
-          onPress={() => void onSave()}
+          onPress={() => void saveCheckIn()}
         />
       </View>
     </View>

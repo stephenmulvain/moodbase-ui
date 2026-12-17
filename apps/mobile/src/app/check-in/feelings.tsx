@@ -21,12 +21,14 @@ import { TextField } from '../../components/TextField';
 import { NOTE_MAX, feelingsFor, needsSupportNow } from '../../checkIn/feelings';
 import { moods } from '../../mood';
 import { useCheckInDraft } from '../../state/checkInDraft';
+import { useSaveCheckIn } from '../../state/useSaveCheckIn';
 import { hardShadow } from '../../theme/shadow';
 import { tokens } from '../../theme/tokens';
 
 /** Check-in step 2, "What's behind it?" (Figma › Next up › Feelings and a note). */
 export default function WhatsBehindIt() {
   const { draft, toggleFeeling, setNote } = useCheckInDraft();
+  const { saving, saveError, saveCheckIn } = useSaveCheckIn();
   const insets = useSafeAreaInsets();
   const mood = moods[draft.mood];
   const supportNow = needsSupportNow(draft.feelings);
@@ -107,7 +109,24 @@ export default function WhatsBehindIt() {
       </ScrollView>
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + tokens.space[4] }]}>
-        <Button label="Next" onPress={() => router.push('/check-in/today')} />
+        {saveError && (
+          <Text variant="bodyS" style={styles.center} accessibilityRole="alert">
+            Your check-in couldn’t be saved. Nothing was lost. Please try again.
+          </Text>
+        )}
+        {/* Figma: two taps is enough. The rest of the check-in is optional. */}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityHint="Saves this check-in and skips How did today go?"
+          disabled={saving}
+          onPress={() => void saveCheckIn()}
+          style={styles.saveNow}
+        >
+          <Text variant="labelM" style={styles.underline}>
+            {saving ? 'Saving…' : 'Save now'}
+          </Text>
+        </Pressable>
+        <Button label="Next" disabled={saving} onPress={() => router.push('/check-in/today')} />
       </View>
     </KeyboardAvoidingView>
   );
@@ -142,5 +161,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  footer: { paddingHorizontal: tokens.space[6], paddingTop: tokens.space[3] },
+  footer: { paddingHorizontal: tokens.space[6], paddingTop: tokens.space[2], gap: tokens.space[1] },
+  saveNow: {
+    alignSelf: 'center',
+    minHeight: tokens.size.touchTarget,
+    justifyContent: 'center',
+    paddingHorizontal: tokens.space[4],
+  },
+  underline: { textDecorationLine: 'underline' },
+  center: { textAlign: 'center' },
 });

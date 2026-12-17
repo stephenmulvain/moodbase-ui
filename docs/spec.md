@@ -177,7 +177,8 @@ Figma: "Check in – Struggling / Low / Neutral / Content / Happy" (e.g. https:/
 
 Steps: **How are you feeling?** (face carousel + row of five faces) → **What's behind it?** (feelings for that mood, plus an optional note) → **How did today go?** (areas: Good / Tough, then optional tags) → **Result**.
 
-- **Given** the user picks a face and taps Continue, **when** they tap "Save check-in" without adding anything else, **then** the check-in saves with just the mood and the Result screen shows.
+- **Given** the user picks a face and taps Continue, **when** they tap "Save now" on "What's behind it?", **then** the check-in saves with the mood (and any feelings or note) and the Result screen shows. Two taps after the face; "How did today go?" is optional.
+- **Given** the user goes on to "How did today go?", **when** they tap "Save check-in" without adding anything else, **then** the check-in saves the same way.
 - **Given** "What's behind it?", **then** it shows the feelings for the chosen mood as multi-select chips and an optional note ("What's on your mind?"). Both can be skipped. Changing the mood drops feelings that don't belong to the new mood.
 - **Given** the mood is Struggling, Low or Neutral, **then** "Suicidal thoughts" is one of the feelings. **When** it's picked, **then** a support card appears straight away with Call 988, Text 988 and "Open my safety plan", in place of the note field (anything already typed is kept), and the Result screen leads with the same card, whatever face was picked.
 - **Given** the mood is Struggling or Low and "Suicidal thoughts" isn't picked, **then** "What's behind it?" shows a quiet "If you need to talk to someone" row that opens Get help.
