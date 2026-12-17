@@ -165,6 +165,7 @@ Screens: Welcome → Meet the faces → Check in, in seconds → Find your happy
 **Decided (Q1):** the MVP is device-only, so the "Create your account" screen and the "I already have an account" button on Welcome are left out. Data stays on the phone; backup is by export (6.8). Accounts and sync can come later.
 
 - **Given** first launch, **when** the app opens, **then** Welcome shows with the three promises: Encrypted, No ads ever, Only you can read it.
+- **Given** a build that can't encrypt (Expo Go, the browser preview), **then** "Encrypted" reads "Stays on your phone" on Welcome and "On this phone" on the safety plan intro. The app only promises encryption when the database really is encrypted.
 - **Given** screens 2–4, **when** the user taps Skip, **then** they jump to "Make it yours".
 - **Given** "Make it yours", **when** the user leaves every field blank and taps "Start my first check-in", **then** defaults are saved (no name, no reminders, Sleep + Meds tracked) and the check-in flow opens.
 - **Given** reminders are chosen, **when** the user continues, **then** the OS notification permission is requested once, with the reason in plain words.

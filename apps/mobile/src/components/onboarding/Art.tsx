@@ -11,6 +11,7 @@ import {
   MegaphoneOff,
   Moon,
   Pill,
+  Smartphone,
   Sun,
   Users,
   type LucideIcon,
@@ -20,6 +21,7 @@ import { StyleSheet, View, useWindowDimensions, type ViewStyle } from 'react-nat
 import Svg, { Path, Rect } from 'react-native-svg';
 
 import { moods, type MoodLevel } from '../../mood';
+import { useDatabase } from '../../state/database';
 import { tokens } from '../../theme/tokens';
 import { MoodFace } from '../MoodFace';
 import { Text } from '../Text';
@@ -260,9 +262,16 @@ const promises: { icon: LucideIcon; label: string; colour: string; rotation: num
 
 /** Figma › Promise stickers: three tilted cards that overlap the bottom of the illustration. */
 export function PromiseStickers() {
+  // Only promise encryption when this build really encrypts (not in Expo Go or the browser).
+  const { encrypted } = useDatabase();
+  const shown = promises.map((p) =>
+    p.label === 'Encrypted' && !encrypted
+      ? { ...p, icon: Smartphone, label: 'Stays on your phone' }
+      : p,
+  );
   return (
     <View style={styles.promises}>
-      {promises.map(({ icon: Icon, label, colour, rotation, y }) => (
+      {shown.map(({ icon: Icon, label, colour, rotation, y }) => (
         <View
           key={label}
           accessible

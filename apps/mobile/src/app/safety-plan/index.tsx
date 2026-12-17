@@ -8,6 +8,7 @@ import {
   Phone,
   PenLine,
   Share2,
+  Smartphone,
 } from 'lucide-react-native';
 import { Linking, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -19,6 +20,7 @@ import { GetHelpButton, PlanSectionRow } from '../../components/SafetyPlanParts'
 import { Text } from '../../components/Text';
 import { steps } from '../../safetyPlan/steps';
 import { planToText, summarise } from '../../safetyPlan/text';
+import { useDatabase } from '../../state/database';
 import { useSafetyPlan } from '../../state/safetyPlan';
 import { hardShadow } from '../../theme/shadow';
 import { tokens } from '../../theme/tokens';
@@ -30,6 +32,8 @@ export default function SafetyPlanHome() {
 
 /** Safety plan 0 – Intro. */
 function Intro() {
+  // Only promise encryption when this build really encrypts (not in Expo Go or the browser).
+  const { encrypted } = useDatabase();
   return (
     <SafeAreaView style={styles.page}>
       <ScrollView contentContainerStyle={styles.content}>
@@ -57,7 +61,9 @@ function Intro() {
           {[
             { label: 'Private', icon: FileLock },
             { label: 'Your words', icon: PenLine },
-            { label: 'Encrypted', icon: KeyRound },
+            encrypted
+              ? { label: 'Encrypted', icon: KeyRound }
+              : { label: 'On this phone', icon: Smartphone },
           ].map(({ label, icon: Icon }) => (
             <View key={label} style={[styles.promise, hardShadow('m', 2)]}>
               <View style={styles.promiseIcon}>
