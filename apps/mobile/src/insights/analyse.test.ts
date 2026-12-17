@@ -97,11 +97,30 @@ describe('week story', () => {
   it('compares Content-or-Happy days with last week', () => {
     const story = weekStory([c(7, 4), c(8, 5), c(9, 4), c(10, 2), c(1, 4), c(2, 3), c(3, 2)], now);
     assert.equal(story?.title, 'A steadier week');
-    assert.equal(story?.body, 'Content or better on 3 of 4 days, up from 1 last week.');
+    assert.equal(
+      story?.body,
+      'Content or better on 3 of 4 days, up from 1 by this point last week.',
+    );
   });
 
   it('is gentle on a hard week', () => {
     assert.equal(weekStory([c(7, 2), c(8, 1), c(9, 2)], now)?.title, 'A harder week');
+  });
+
+  it('compares with the same days of last week, not the whole week', () => {
+    // Thursday: last week's Friday–Sunday (4–6 Dec) don't count.
+    const story = weekStory(
+      [c(7, 4), c(8, 4), c(9, 3), c(1, 4), c(2, 4), c(4, 5), c(5, 5), c(6, 5)],
+      now,
+    );
+    assert.equal(story?.title, 'A steady week');
+  });
+
+  it('doesn’t judge a week from one Monday check-in', () => {
+    const monday = new Date(2026, 11, 14, 9, 30);
+    const story = weekStory([c(14, 3), c(7, 4), c(8, 5), c(9, 5), c(10, 4)], monday);
+    assert.equal(story?.title, 'Your week so far');
+    assert.equal(story?.body, '1 day checked in so far.');
   });
 
   it('has nothing to say before the first check-in of the week', () => {

@@ -217,7 +217,7 @@ Figma: "Diary" https://www.figma.com/design/Y5J1p3wSjqvR9lxQrrZAdq/Moodbase?node
 
 Figma: "Insights" + "Insights exploration" https://www.figma.com/design/Y5J1p3wSjqvR9lxQrrZAdq/Moodbase?node-id=46-12687
 
-Week view: headline card ("A steadier week"), up to 3 insight cards, "Explore by factor" chips, and **Why: <factor>** detail (bar comparison + each-night dot plot).
+Week view: headline card ("A steadier week": this week so far against the same days of last week, and only once there are 3 or more days this week; before that, "Your week so far"), up to 3 insight cards, "Explore by factor" chips, and **Why: <factor>** detail (bar comparison + each-night dot plot).
 
 Insights are **rule-based** in the MVP. Each insight compares mood on days with vs without a factor:
 
