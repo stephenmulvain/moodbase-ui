@@ -191,6 +191,9 @@ export interface WeekStory {
   mood: Mood;
 }
 
+/** Days of check-ins this week before the story compares with last week. */
+export const MIN_DAYS_TO_COMPARE = 3;
+
 export function weekStory(checkIns: readonly CheckIn[], now: Date): WeekStory | null {
   const today = startOfDay(now);
   const monday = new Date(today);
@@ -198,8 +201,14 @@ export function weekStory(checkIns: readonly CheckIn[], now: Date): WeekStory | 
   const lastMonday = new Date(monday);
   lastMonday.setDate(monday.getDate() - 7);
 
+  // Like for like: this week so far against the same days of last week (Mon–today), never a
+  // part week against a whole one.
+  const sameDayLastWeek = new Date(today);
+  sameDayLastWeek.setDate(today.getDate() - 7);
   const thisWeek = toDays(checkIns, now, 14).filter((d) => d.date >= monday);
-  const lastWeek = toDays(checkIns, now, 14).filter((d) => d.date >= lastMonday && d.date < monday);
+  const lastWeek = toDays(checkIns, now, 14).filter(
+    (d) => d.date >= lastMonday && d.date <= sameDayLastWeek,
+  );
   if (thisWeek.length === 0) return null;
 
   const lighter = (ds: Day[]) => ds.filter((d) => d.mood >= 4).length;
@@ -217,22 +226,32 @@ export function weekStory(checkIns: readonly CheckIn[], now: Date): WeekStory | 
       mood,
     };
   }
-  if (lastWeek.length === 0) {
-    return { title: 'Your week so far', body: `Content or better on ${of}.`, mood };
+  // One or two days are too few to call a week steadier or bumpier.
+  if (lastWeek.length === 0 || thisWeek.length < MIN_DAYS_TO_COMPARE) {
+    const soFar = `${String(thisWeek.length)} ${thisWeek.length === 1 ? 'day' : 'days'} checked in so far.`;
+    return {
+      title: 'Your week so far',
+      body: now4 > 0 ? `Content or better on ${of}.` : soFar,
+      mood,
+    };
   }
   if (now4 > before4) {
     return {
       title: 'A steadier week',
-      body: `Content or better on ${of}, up from ${String(before4)} last week.`,
+      body: `Content or better on ${of}, up from ${String(before4)} by this point last week.`,
       mood,
     };
   }
   if (now4 < before4) {
     return {
       title: 'A bumpier week',
-      body: `Content or better on ${of}, down from ${String(before4)} last week. That’s okay.`,
+      body: `Content or better on ${of}, down from ${String(before4)} by this point last week. That’s okay.`,
       mood,
     };
   }
-  return { title: 'A steady week', body: `Content or better on ${of}, same as last week.`, mood };
+  return {
+    title: 'A steady week',
+    body: `Content or better on ${of}, same as this point last week.`,
+    mood,
+  };
 }
